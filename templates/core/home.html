@@ -6,6 +6,17 @@
 
 {% block content %}
 
+{% if messages %}
+<div class="container pt-4">
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
 
 
 <!-- Carousel Start -->
@@ -16,10 +27,10 @@
                 <img class="w-100" src="{% static 'img/img.png' %}" alt="Image">
                 <div class="carousel-caption d-flex flex-column align-items-center justify-content-center">
                     <div class="p-3" style="max-width: 900px;">
-                        <h5 class="text-white text-uppercase mb-3 animated slideInDown">{% trans "INDUSTRIAL INNOVATION HUB" %}</h5>
-                        <h1 class="display-1 text-white mb-md-6 animated zoomIn">{% trans "We Invite Investors and Manufacturing Companies" %}</h1>
+                        <h5 class="text-white text-uppercase mb-3 animated slideInDown">{{ site_content.home_hero_badge }}</h5>
+                        <h1 class="display-1 text-white mb-md-6 animated zoomIn">{{ site_content.home_hero_title }}</h1>
                         <a target="_blank"
-                           href="https://www.youtube.com/watch?v=jOSmVBh-_i4&list=PLp8HTS59FoNooFAe88be8oyvpCoLkXeH0&index=5" class="btn btn-primary py-md-3 px-md-5 me-3 animated slideInLeft">Video</a>
+                           href="{{ site_content.home_hero_video_url }}" class="btn btn-primary py-md-3 px-md-5 me-3 animated slideInLeft">Video</a>
                         <a href="#contact" class="btn btn-outline-light py-md-3 px-md-5 animated slideInRight">{% trans "Contact Us" %}</a>
                     </div>
                 </div>
@@ -73,7 +84,7 @@
                     <div class="ps-4">
                         <h5 class="text-white mb-0">{% trans "Jobs Created" %}</h5>
                         <h1 class="text-white mb-0">
-                            <span data-toggle="counter-up">2000</span>+
+                            <span data-toggle="counter-up">{{ site_content.home_facts_jobs }}</span>+
                         </h1>
                     </div>
                 </div>
@@ -87,7 +98,7 @@
                     <div class="ps-4">
                         <h5 class="text-primary mb-0">{% trans "Projects" %}</h5>
                         <h1 class="mb-0">
-                            <span data-toggle="counter-up">30</span>+
+                            <span data-toggle="counter-up">{{ site_content.home_facts_projects }}</span>+
                         </h1>
                     </div>
                 </div>
@@ -101,7 +112,7 @@
                     <div class="ps-4">
                         <h5 class="text-white mb-0">{% trans "Total Investment" %}</h5>
                         <h1 class="text-white mb-0">
-                            $<span data-toggle="counter-up">200</span>M
+                            $<span data-toggle="counter-up">{{ site_content.home_facts_investment }}</span>M
                         </h1>
                     </div>
                 </div>
@@ -118,22 +129,22 @@
         <div class="row g-5">
             <div class="col-lg-7">
                 <div class="section-title position-relative pb-3 mb-5">
-                <h5 class="fw-bold text-primary text-uppercase">{% trans "About Technopark" %}</h5>
-                <h1 class="mb-0">Bunyodkor Industrial Technopark</h1>
+                <h5 class="fw-bold text-primary text-uppercase">{{ site_content.home_about_badge }}</h5>
+                <h1 class="mb-0">{{ site_content.global_site_name }}</h1>
             </div>
 
             <p class="mb-4">
-                {% trans "Bunyodkor Industrial Technopark is a modern industrial zone located in Koson district. The technopark was established to support industrial development, attract investments, and create new jobs. The territory covers 60 hectares and hosts various manufacturing projects including textile production, food processing, energy generation, and other industrial activities." %}
+                {{ site_content.home_about_description }}
             </p>
 
             <div class="row g-0 mb-3">
                 <div class="col-sm-6 wow zoomIn" data-wow-delay="0.2s">
-                    <h5 class="mb-3"><i class="fa fa-check text-primary me-3"></i>{% trans "60 Hectares Industrial Area" %}</h5>
-                    <h5 class="mb-3"><i class="fa fa-check text-primary me-3"></i>{% trans "30+ Industrial Projects" %}</h5>
+                    <h5 class="mb-3"><i class="fa fa-check text-primary me-3"></i>{{ site_content.home_about_highlight_1 }}</h5>
+                    <h5 class="mb-3"><i class="fa fa-check text-primary me-3"></i>{{ site_content.home_about_highlight_2 }}</h5>
                 </div>
                 <div class="col-sm-6 wow zoomIn" data-wow-delay="0.4s">
-                    <h5 class="mb-3"><i class="fa fa-check text-primary me-3"></i>{% trans "Modern Infrastructure" %}</h5>
-                    <h5 class="mb-3"><i class="fa fa-check text-primary me-3"></i>{% trans "24/7 Security and Utilities" %}</h5>
+                    <h5 class="mb-3"><i class="fa fa-check text-primary me-3"></i>{{ site_content.home_about_highlight_3 }}</h5>
+                    <h5 class="mb-3"><i class="fa fa-check text-primary me-3"></i>{{ site_content.home_about_highlight_4 }}</h5>
                 </div>
             </div>
                 <div class="d-flex align-items-center mb-4 wow fadeIn" data-wow-delay="0.6s">
@@ -141,11 +152,11 @@
                         <i class="fa fa-phone-alt text-white"></i>
                     </div>
                     <div class="ps-4">
-                        <h5 class="mb-2">{% trans "Call to ask any question" %}</h5>
-                        <h4 class="text-primary mb-0">+998 88 319 00 28</h4>
+                        <h5 class="mb-2">{{ site_content.home_about_cta_title }}</h5>
+                        <h4 class="text-primary mb-0">{{ site_content.global_phone }}</h4>
                     </div>
                 </div>
-                <a href="#contact" class="btn btn-primary py-3 px-5 mt-3 wow zoomIn" data-wow-delay="0.9s">{% trans "Request A Quote" %}</a>
+                <a href="#contact" class="btn btn-primary py-3 px-5 mt-3 wow zoomIn" data-wow-delay="0.9s">{{ site_content.home_about_cta_button }}</a>
             </div>
             <div class="col-lg-5" style="min-height: 500px;">
                 <div class="position-relative h-100">
@@ -162,8 +173,8 @@
 <div class="container-fluid py-5 wow fadeInUp" data-wow-delay="0.1s">
     <div class="container py-5">
        <div class="section-title text-center position-relative pb-3 mb-5 mx-auto" style="max-width: 600px;">
-            <h5 class="fw-bold text-primary text-uppercase">{% trans "Why Choose Our Technopark" %}</h5>
-            <h1 class="mb-0">{% trans "Modern Infrastructure for Industrial Development" %}</h1>
+            <h5 class="fw-bold text-primary text-uppercase">{{ site_content.home_features_badge }}</h5>
+            <h1 class="mb-0">{{ site_content.home_features_title }}</h1>
        </div>
 
         <div class="row g-5 justify-content-center">
@@ -174,9 +185,9 @@
                         <div class="bg-primary rounded d-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
                             <i class="fa fa-industry text-white"></i>
                         </div>
-                        <h4>{% trans "Modern Industrial Infrastructure" %}</h4>
+                        <h4>{{ site_content.home_feature_1_title }}</h4>
                         <p class="mb-0">
-                            {% trans "The technopark provides modern facilities designed for manufacturing and industrial production." %}
+                            {{ site_content.home_feature_1_body }}
                         </p>
                     </div>
 
@@ -184,9 +195,9 @@
                         <div class="bg-primary rounded d-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
                             <i class="fa fa-train text-white"></i>
                         </div>
-                        <h4>{% trans "Railway Logistics Access" %}</h4>
+                        <h4>{{ site_content.home_feature_2_title }}</h4>
                         <p class="mb-0">
-                            {% trans "Direct railway connection allows efficient transportation and creates strong export opportunities." %}
+                            {{ site_content.home_feature_2_body }}
                         </p>
                     </div>
 
@@ -208,9 +219,9 @@
                         <div class="bg-primary rounded d-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
                             <i class="fa fa-bolt text-white"></i>
                         </div>
-                        <h4>{% trans "Reliable Utilities" %}</h4>
+                        <h4>{{ site_content.home_feature_3_title }}</h4>
                         <p class="mb-0">
-                            {% trans "Continuous electricity, gas, hot water and steam supply for industrial operations." %}
+                            {{ site_content.home_feature_3_body }}
                         </p>
                     </div>
 
@@ -218,9 +229,9 @@
                         <div class="bg-primary rounded d-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
                             <i class="fa fa-shield-alt text-white"></i>
                         </div>
-                        <h4>{% trans "24/7 Security" %}</h4>
+                        <h4>{{ site_content.home_feature_4_title }}</h4>
                         <p class="mb-0">
-                            {% trans "24/7 security of the territory and a safe environment for all technopark residents." %}
+                            {{ site_content.home_feature_4_body }}
 
                         </p>
                     </div>
@@ -237,8 +248,8 @@
 <div class="container-fluid py-5 wow fadeInUp" data-wow-delay="0.1s">
     <div class="container py-5">
         <div class="section-title text-center position-relative pb-3 mb-5 mx-auto" style="max-width: 600px;">
-            <h5 class="fw-bold text-primary text-uppercase">{% trans "Our Services" %}</h5>
-            <h1 class="mb-0">{% trans "Industrial Infrastructure and Utility Services" %}</h1>
+            <h5 class="fw-bold text-primary text-uppercase">{{ site_content.home_services_badge }}</h5>
+            <h1 class="mb-0">{{ site_content.home_services_title }}</h1>
         </div>
 
         <div class="row g-5">
@@ -248,8 +259,8 @@
                     <div class="service-icon">
                         <i class="fa fa-bolt text-white"></i>
                     </div>
-                    <h4 class="mb-3">{% trans "Electric Power Supply" %}</h4>
-                    <p class="m-0">{% trans "Reliable and uninterrupted electricity supply for industrial production." %}</p>
+                    <h4 class="mb-3">{{ site_content.home_service_1_title }}</h4>
+                    <p class="m-0">{{ site_content.home_service_1_body }}</p>
                 </div>
             </div>
 
@@ -258,8 +269,8 @@
                     <div class="service-icon">
                         <i class="fa fa-fire text-white"></i>
                     </div>
-                    <h4 class="mb-3">{% trans "Steam Supply" %}</h4>
-                    <p class="m-0">{% trans "Industrial steam supply for production processes and manufacturing needs." %}</p>
+                    <h4 class="mb-3">{{ site_content.home_service_2_title }}</h4>
+                    <p class="m-0">{{ site_content.home_service_2_body }}</p>
                 </div>
             </div>
 
@@ -268,8 +279,8 @@
                     <div class="service-icon">
                         <i class="fa fa-tint text-white"></i>
                     </div>
-                    <h4 class="mb-3">{% trans "Hot Water Supply" %}</h4>
-                    <p class="m-0">{% trans "Stable hot water infrastructure supporting industrial operations." %}</p>
+                    <h4 class="mb-3">{{ site_content.home_service_3_title }}</h4>
+                    <p class="m-0">{{ site_content.home_service_3_body }}</p>
                 </div>
             </div>
 
@@ -278,8 +289,8 @@
                     <div class="service-icon">
                         <i class="fa fa-gas-pump text-white"></i>
                     </div>
-                    <h4 class="mb-3">{% trans "Natural Gas Supply" %}</h4>
-                    <p class="m-0">{% trans "Continuous gas supply for industrial and manufacturing processes." %}</p>
+                    <h4 class="mb-3">{{ site_content.home_service_4_title }}</h4>
+                    <p class="m-0">{{ site_content.home_service_4_body }}</p>
                 </div>
             </div>
 
@@ -288,8 +299,8 @@
                     <div class="service-icon">
                         <i class="fa fa-train text-white"></i>
                     </div>
-                    <h4 class="mb-3">{% trans "Railway Logistics" %}</h4>
-                    <p class="m-0">{% trans "Direct railway access for efficient cargo transportation and export operations." %}</p>
+                    <h4 class="mb-3">{{ site_content.home_service_5_title }}</h4>
+                    <p class="m-0">{{ site_content.home_service_5_body }}</p>
                 </div>
             </div>
 
@@ -298,8 +309,8 @@
                     <div class="service-icon">
                         <i class="fa fa-shield-alt text-white"></i>
                     </div>
-                    <h4 class="mb-3">{% trans "24/7 Security" %}</h4>
-                    <p class="m-0">{% trans "Round-the-clock security ensuring safety for all technopark residents." %}</p>
+                    <h4 class="mb-3">{{ site_content.home_service_6_title }}</h4>
+                    <p class="m-0">{{ site_content.home_service_6_body }}</p>
                 </div>
             </div>
 
@@ -315,26 +326,26 @@
 
             <div class="col-lg-7">
                 <div class="section-title position-relative pb-3 mb-5">
-                    <h5 class="fw-bold text-primary text-uppercase">{% trans "Contact Us" %}</h5>
-                    <h1 class="mb-0">{% trans "Start Your Project in Bunyodkor Technopark" %}</h1>
+                    <h5 class="fw-bold text-primary text-uppercase">{{ site_content.home_contact_badge }}</h5>
+                    <h1 class="mb-0">{{ site_content.home_contact_title }}</h1>
                 </div>
 
                 <div class="row gx-3">
                     <div class="col-sm-6 wow zoomIn" data-wow-delay="0.2s">
                         <h5 class="mb-4">
                             <i class="fa fa-industry text-primary me-3"></i>
-                            {% trans "Modern Industrial Infrastructure" %}
+                            {{ site_content.home_contact_highlight_1 }}
                         </h5>
                     </div>
 
                     <div class="col-sm-6 wow zoomIn" data-wow-delay="0.4s">
                         <h5 class="mb-4">
                             <i class="fa fa-train text-primary me-3"></i>
-                            {% trans "Railway Access for Export Logistics" %}
+                            {{ site_content.home_contact_highlight_2 }}
                         </h5>
                     </div>
                 </div>
-                {% trans "Bunyodkor Industrial Technopark provides a modern environment for manufacturing companies and investors. Residents benefit from developed infrastructure, reliable utilities, railway logistics and a secure industrial territory." %}
+                {{ site_content.home_contact_description }}
 
 
                 <div class="d-flex align-items-center mt-2 wow zoomIn" data-wow-delay="0.6s">
@@ -344,8 +355,8 @@
                     </div>
 
                     <div class="ps-4">
-                        <h5 class="mb-2">{% trans "Contact Our Team" %}</h5>
-                        <h4 class="text-primary mb-0">+998 88 319 00 28</h4>
+                        <h5 class="mb-2">{{ site_content.home_contact_cta_title }}</h5>
+                        <h4 class="text-primary mb-0">{{ site_content.global_phone }}</h4>
                     </div>
                 </div>
             </div>
@@ -435,5 +446,3 @@
 
 
 {% endblock %}
-
-<p class="mb-4">

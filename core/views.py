@@ -1,87 +1,119 @@
-from django.shortcuts import render, redirect
-from django.contrib import messages
-from django.http import JsonResponse
-from django.conf import settings
 import requests
+from django.conf import settings
+from django.contrib import messages
+from django.shortcuts import redirect, render
 
+from contact.models import ContactSubmission
 from core.models import Leadership, Management
 
 
-def _send_telegram(text: str) -> bool:
+def _send_telegram(text: str) -> tuple[bool, str]:
+    if not settings.TELEGRAM_BOT_TOKEN or not settings.TELEGRAM_CHAT_ID:
+        return False, "Telegram credentials are not configured"
+
     url = f"https://api.telegram.org/bot{settings.TELEGRAM_BOT_TOKEN}/sendMessage"
     try:
-        resp = requests.post(url, data={"chat_id": settings.TELEGRAM_CHAT_ID, "text": text}, timeout=10)
-        return resp.status_code == 200
-    except Exception:
-        return False
+        response = requests.post(
+            url,
+            data={"chat_id": settings.TELEGRAM_CHAT_ID, "text": text},
+            timeout=10,
+        )
+    except Exception as exc:
+        return False, str(exc)
+
+    if response.status_code == 200:
+        return True, ""
+    return False, f"Telegram returned HTTP {response.status_code}"
 
 
 def _build_message(name, email, phone, message):
     return (
-        f"📩 New Inquiry\n\n"
-        f"👤 Name: {name}\n"
-        f"📧 Email: {email}\n"
-        f"📞 Phone: {phone}\n\n"
-        f"📝 Message:\n{message}"
+        "New inquiry\n\n"
+        f"Name: {name}\n"
+        f"Email: {email or '-'}\n"
+        f"Phone: {phone or '-'}\n\n"
+        f"Message:\n{message}"
     )
+
+
+def _handle_submission(request, source, redirect_name):
+    name = request.POST.get("name", "").strip()
+    email = request.POST.get("email", "").strip()
+    phone = request.POST.get("phone", "").strip()
+    message = request.POST.get("message", "").strip()
+
+    if not name or not message:
+        messages.error(request, "Name and message are required.")
+        return redirect(redirect_name)
+
+    telegram_sent, telegram_error = _send_telegram(_build_message(name, email, phone, message))
+    ContactSubmission.objects.create(
+        source=source,
+        name=name,
+        email=email,
+        phone=phone,
+        message=message,
+        telegram_sent=telegram_sent,
+        telegram_error=telegram_error,
+    )
+
+    if telegram_sent:
+        messages.success(request, "Your inquiry has been sent successfully.")
+    else:
+        messages.warning(
+            request,
+            "Your inquiry was saved. Telegram notification could not be delivered.",
+        )
+
+    return redirect(redirect_name)
 
 
 def home(request):
     if request.method == "POST":
-        name = request.POST.get("name", "").strip()
-        email = request.POST.get("email", "").strip()
-        phone = request.POST.get("phone", "").strip()
-        message = request.POST.get("message", "").strip()
-
-        if not name or not message:
-            return JsonResponse({"status": "error", "message": "Name and message are required"}, status=400)
-
-        if not _send_telegram(_build_message(name, email, phone, message)):
-            return JsonResponse({"status": "error", "message": "Telegram send failed"}, status=500)
-
-        messages.success(request, "Message sent successfully")
-        return redirect("home")
+        return _handle_submission(request, ContactSubmission.Source.HOME, "home")
 
     return render(request, 'core/home.html')
 
 
-# ─── Services ─────────────────────────────────────────────────────────────────
-
 def electric_power(request):
     return render(request, 'services/electric_power.html')
+
 
 def security(request):
     return render(request, 'services/security.html')
 
+
 def hot_water(request):
     return render(request, 'services/hot_water.html')
 
+
 def steam_supply(request):
     return render(request, 'services/steam_supply.html')
+
 
 def gas_supply(request):
     return render(request, 'services/gas_supply.html')
 
 
-# ─── Projects ─────────────────────────────────────────────────────────────────
-
 def dyeing_finishing(request):
     return render(request, 'projects/dyeing_finishing.html')
+
 
 def flour_production(request):
     return render(request, 'projects/flour_production.html')
 
+
 def power_generation(request):
     return render(request, 'projects/power_generation.html')
+
 
 def garment_manufacturing(request):
     return render(request, 'projects/garment_manufacturing.html')
 
+
 def oil_production(request):
     return render(request, 'projects/oil_production.html')
 
-
-# ─── Contact ──────────────────────────────────────────────────────────────────
 
 def location(request):
     return render(request, 'contact/location.html')
@@ -89,19 +121,7 @@ def location(request):
 
 def feedback_view(request):
     if request.method == "POST":
-        name = request.POST.get("name", "").strip()
-        email = request.POST.get("email", "").strip()
-        phone = request.POST.get("phone", "").strip()
-        message = request.POST.get("message", "").strip()
-
-        if not name or not message:
-            return JsonResponse({"status": "error", "message": "Name and message are required"}, status=400)
-
-        if not _send_telegram(_build_message(name, email, phone, message)):
-            return JsonResponse({"status": "error", "message": "Telegram send failed"}, status=500)
-
-        messages.success(request, "Message sent successfully")
-        return redirect("feedback")
+        return _handle_submission(request, ContactSubmission.Source.FEEDBACK, "feedback")
 
     return render(request, "contact/feedback.html")
 

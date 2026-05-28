@@ -1,6 +1,11 @@
 from django.contrib import admin
-from .models import Management, Leadership
+from .models import Leadership, Management, SiteContent
 from django.utils.html import format_html
+
+
+admin.site.site_header = "Texnopark Admin"
+admin.site.site_title = "Texnopark Admin"
+admin.site.index_title = "Sayt ma'lumotlarini boshqarish"
 
 
 @admin.register(Management)
@@ -85,3 +90,25 @@ class LeadershipAdmin(admin.ModelAdmin):
                 obj.avatar.url
             )
         return "No Image"
+
+
+@admin.register(SiteContent)
+class SiteContentAdmin(admin.ModelAdmin):
+    fieldsets = (
+        ('Structure', {
+            'fields': ('group', 'sort_order', 'key', 'label')
+        }),
+        ('Uzbek', {
+            'fields': ('value_uz',)
+        }),
+        ('Russian', {
+            'fields': ('value_ru',)
+        }),
+        ('English', {
+            'fields': ('value_en',)
+        }),
+    )
+    list_display = ('group', 'sort_order', 'label', 'key')
+    list_filter = ('group',)
+    search_fields = ('label', 'key', 'value_uz', 'value_ru', 'value_en')
+    ordering = ('group', 'sort_order', 'label')
