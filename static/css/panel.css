@@ -100,6 +100,12 @@ body.panel-login-body {
     margin-bottom: 24px;
 }
 
+.panel-section-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 18px;
+}
+
 .panel-card-link {
     text-decoration: none;
     color: inherit;
@@ -116,6 +122,42 @@ body.panel-login-body {
 .panel-card {
     padding: 22px;
     min-height: 180px;
+}
+
+.panel-section-card {
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.panel-section-card-top,
+.panel-section-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.panel-section-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: rgba(28, 109, 208, 0.1);
+    color: var(--panel-primary-dark);
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.panel-section-progress {
+    color: var(--panel-muted);
+    font-size: 0.9rem;
+}
+
+.panel-section-title {
+    margin: 16px 0 12px;
+    font-size: 1.25rem;
 }
 
 .panel-card-label {
@@ -223,6 +265,64 @@ body.panel-login-body {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 18px;
+}
+
+.panel-section-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.panel-section-tab {
+    text-decoration: none;
+    color: var(--panel-primary-dark);
+    padding: 10px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--panel-border);
+    background: rgba(255, 255, 255, 0.8);
+    transition: 0.2s ease;
+}
+
+.panel-section-tab:hover,
+.panel-section-tab.active {
+    border-color: rgba(28, 109, 208, 0.3);
+    background: rgba(28, 109, 208, 0.1);
+}
+
+.panel-section-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.panel-content-item {
+    border: 1px solid var(--panel-border);
+    border-radius: 20px;
+    padding: 18px;
+    background: #fbfdff;
+}
+
+.panel-content-item-header h4 {
+    margin: 0 0 6px;
+    font-size: 1.05rem;
+}
+
+.panel-content-item-header p {
+    margin: 0;
+    color: var(--panel-muted);
+}
+
+.panel-language-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+}
+
+.panel-language-card {
+    display: flex;
+    flex-direction: column;
 }
 
 .panel-field-full,
@@ -343,7 +443,8 @@ body.panel-login-body {
 
     .panel-two-column,
     .panel-form-grid,
-    .panel-detail-grid {
+    .panel-detail-grid,
+    .panel-language-grid {
         grid-template-columns: 1fr;
     }
 }

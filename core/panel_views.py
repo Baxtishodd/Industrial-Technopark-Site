@@ -19,6 +19,7 @@ from .panel_forms import (
     ManagementForm,
     NewsForm,
     SiteContentForm,
+    SiteContentSectionForm,
 )
 
 
@@ -32,6 +33,24 @@ class PanelResource:
     create_label: str
     empty_text: str
     ordering: tuple[str, ...] = ('-pk',)
+
+
+@dataclass(frozen=True)
+class SiteContentFieldDefinition:
+    key: str
+    label: str
+    help_text: str = ''
+    widget: str = 'text'
+    rows: int = 3
+
+
+@dataclass(frozen=True)
+class SiteContentSectionDefinition:
+    slug: str
+    title: str
+    description: str
+    group: str
+    fields: tuple[SiteContentFieldDefinition, ...]
 
 
 PANEL_RESOURCES = {
@@ -78,6 +97,153 @@ PANEL_RESOURCES = {
 }
 
 
+SITE_CONTENT_SECTIONS = (
+    SiteContentSectionDefinition(
+        slug='global-main',
+        title='Asosiy aloqa ma\'lumotlari',
+        description='Sayt nomi, telefon, email va manzil shu sectionda boshqariladi.',
+        group='global',
+        fields=(
+            SiteContentFieldDefinition('global_site_name', 'Sayt nomi'),
+            SiteContentFieldDefinition('global_phone', 'Asosiy telefon'),
+            SiteContentFieldDefinition('global_email', 'Asosiy email'),
+            SiteContentFieldDefinition('global_address', 'Manzil', widget='textarea', rows=3),
+        ),
+    ),
+    SiteContentSectionDefinition(
+        slug='global-links',
+        title='Xarita va ijtimoiy tarmoqlar',
+        description='Footer va location sahifasidagi havolalar shu yerda turadi.',
+        group='global',
+        fields=(
+            SiteContentFieldDefinition('global_map_embed_url', 'Google Map embed URL', widget='url'),
+            SiteContentFieldDefinition('global_telegram_url', 'Telegram havolasi', widget='url'),
+            SiteContentFieldDefinition('global_facebook_url', 'Facebook havolasi', widget='url'),
+            SiteContentFieldDefinition('global_linkedin_url', 'LinkedIn havolasi', widget='url'),
+            SiteContentFieldDefinition('global_instagram_url', 'Instagram havolasi', widget='url'),
+            SiteContentFieldDefinition('global_youtube_url', 'YouTube havolasi', widget='url'),
+        ),
+    ),
+    SiteContentSectionDefinition(
+        slug='home-hero',
+        title='Bosh sahifa hero bloki',
+        description='Sahifaning eng yuqorisidagi asosiy sarlavha va video tugmasi matnlari.',
+        group='home',
+        fields=(
+            SiteContentFieldDefinition('home_hero_badge', 'Yuqori badge'),
+            SiteContentFieldDefinition('home_hero_title', 'Asosiy sarlavha', widget='textarea', rows=3),
+            SiteContentFieldDefinition('home_hero_video_url', 'Video havolasi', widget='url'),
+        ),
+    ),
+    SiteContentSectionDefinition(
+        slug='home-stats',
+        title='Bosh sahifa statistika bloki',
+        description='Jobs, projects va investment ko\'rsatkichlari shu bo\'limdan o\'zgaradi.',
+        group='home',
+        fields=(
+            SiteContentFieldDefinition('home_facts_jobs', 'Jobs created soni'),
+            SiteContentFieldDefinition('home_facts_projects', 'Projects soni'),
+            SiteContentFieldDefinition('home_facts_investment', 'Investment soni'),
+        ),
+    ),
+    SiteContentSectionDefinition(
+        slug='home-about',
+        title='Bosh sahifa About bo\'limi',
+        description='Texnopark haqida tavsif, checklist va tugmalar matni.',
+        group='home',
+        fields=(
+            SiteContentFieldDefinition('home_about_badge', 'Bo\'lim badge'),
+            SiteContentFieldDefinition('home_about_description', 'Asosiy tavsif', widget='textarea', rows=6),
+            SiteContentFieldDefinition('home_about_highlight_1', 'Highlight 1'),
+            SiteContentFieldDefinition('home_about_highlight_2', 'Highlight 2'),
+            SiteContentFieldDefinition('home_about_highlight_3', 'Highlight 3'),
+            SiteContentFieldDefinition('home_about_highlight_4', 'Highlight 4'),
+            SiteContentFieldDefinition('home_about_cta_title', 'Telefon bloki sarlavhasi'),
+            SiteContentFieldDefinition('home_about_cta_button', 'Tugma matni'),
+        ),
+    ),
+    SiteContentSectionDefinition(
+        slug='home-features',
+        title='Bosh sahifa Features bo\'limi',
+        description='Nega bizni tanlashadi degan blokdagi sarlavha va 4 ta afzallik.',
+        group='home',
+        fields=(
+            SiteContentFieldDefinition('home_features_badge', 'Bo\'lim badge'),
+            SiteContentFieldDefinition('home_features_title', 'Bo\'lim sarlavhasi', widget='textarea', rows=3),
+            SiteContentFieldDefinition('home_feature_1_title', 'Feature 1 sarlavha'),
+            SiteContentFieldDefinition('home_feature_1_body', 'Feature 1 tavsif', widget='textarea', rows=3),
+            SiteContentFieldDefinition('home_feature_2_title', 'Feature 2 sarlavha'),
+            SiteContentFieldDefinition('home_feature_2_body', 'Feature 2 tavsif', widget='textarea', rows=3),
+            SiteContentFieldDefinition('home_feature_3_title', 'Feature 3 sarlavha'),
+            SiteContentFieldDefinition('home_feature_3_body', 'Feature 3 tavsif', widget='textarea', rows=3),
+            SiteContentFieldDefinition('home_feature_4_title', 'Feature 4 sarlavha'),
+            SiteContentFieldDefinition('home_feature_4_body', 'Feature 4 tavsif', widget='textarea', rows=3),
+        ),
+    ),
+    SiteContentSectionDefinition(
+        slug='home-services',
+        title='Bosh sahifa Services bo\'limi',
+        description='Xizmatlar kartochkalaridagi sarlavha va tavsiflar shu sectionda.',
+        group='home',
+        fields=(
+            SiteContentFieldDefinition('home_services_badge', 'Bo\'lim badge'),
+            SiteContentFieldDefinition('home_services_title', 'Bo\'lim sarlavhasi', widget='textarea', rows=3),
+            SiteContentFieldDefinition('home_service_1_title', 'Service 1 sarlavha'),
+            SiteContentFieldDefinition('home_service_1_body', 'Service 1 tavsif', widget='textarea', rows=3),
+            SiteContentFieldDefinition('home_service_2_title', 'Service 2 sarlavha'),
+            SiteContentFieldDefinition('home_service_2_body', 'Service 2 tavsif', widget='textarea', rows=3),
+            SiteContentFieldDefinition('home_service_3_title', 'Service 3 sarlavha'),
+            SiteContentFieldDefinition('home_service_3_body', 'Service 3 tavsif', widget='textarea', rows=3),
+            SiteContentFieldDefinition('home_service_4_title', 'Service 4 sarlavha'),
+            SiteContentFieldDefinition('home_service_4_body', 'Service 4 tavsif', widget='textarea', rows=3),
+            SiteContentFieldDefinition('home_service_5_title', 'Service 5 sarlavha'),
+            SiteContentFieldDefinition('home_service_5_body', 'Service 5 tavsif', widget='textarea', rows=3),
+            SiteContentFieldDefinition('home_service_6_title', 'Service 6 sarlavha'),
+            SiteContentFieldDefinition('home_service_6_body', 'Service 6 tavsif', widget='textarea', rows=3),
+        ),
+    ),
+    SiteContentSectionDefinition(
+        slug='home-contact',
+        title='Bosh sahifa Contact bo\'limi',
+        description='Kontaktdagi sarlavhalar, qisqa tavsif va highlightlar.',
+        group='home',
+        fields=(
+            SiteContentFieldDefinition('home_contact_badge', 'Bo\'lim badge'),
+            SiteContentFieldDefinition('home_contact_title', 'Bo\'lim sarlavhasi', widget='textarea', rows=3),
+            SiteContentFieldDefinition('home_contact_highlight_1', 'Highlight 1'),
+            SiteContentFieldDefinition('home_contact_highlight_2', 'Highlight 2'),
+            SiteContentFieldDefinition('home_contact_description', 'Qisqa tavsif', widget='textarea', rows=5),
+            SiteContentFieldDefinition('home_contact_cta_title', 'Telefon bloki sarlavhasi'),
+        ),
+    ),
+    SiteContentSectionDefinition(
+        slug='location',
+        title='Location sahifasi',
+        description='Location sahifasidagi sarlavha va tavsiflar shu yerda.',
+        group='location',
+        fields=(
+            SiteContentFieldDefinition('location_header_title', 'Page sarlavhasi'),
+            SiteContentFieldDefinition('location_header_subtitle', 'Page subtitle'),
+            SiteContentFieldDefinition('location_badge', 'Bo\'lim badge'),
+            SiteContentFieldDefinition('location_description', 'Asosiy tavsif', widget='textarea', rows=5),
+        ),
+    ),
+    SiteContentSectionDefinition(
+        slug='footer',
+        title='Footer bo\'limi',
+        description='Footer kontakt sarlavhasi, quick links sarlavhasi va copyright.',
+        group='footer',
+        fields=(
+            SiteContentFieldDefinition('footer_contact_title', 'Contact sarlavhasi'),
+            SiteContentFieldDefinition('footer_quick_links_title', 'Quick links sarlavhasi'),
+            SiteContentFieldDefinition('footer_copyright', 'Copyright matni'),
+        ),
+    ),
+)
+
+SITE_CONTENT_SECTION_MAP = {section.slug: section for section in SITE_CONTENT_SECTIONS}
+
+
 def panel_access_required(view_func):
     @wraps(view_func)
     def wrapped(request, *args, **kwargs):
@@ -93,7 +259,7 @@ def panel_access_required(view_func):
 def _panel_nav():
     return [
         {'title': 'Dashboard', 'url_name': 'panel_dashboard', 'active_key': 'dashboard'},
-        {'title': 'Sayt matnlari', 'url_name': 'panel_resource_list', 'slug': 'site-content', 'active_key': 'site-content'},
+        {'title': 'Sayt matnlari', 'url_name': 'panel_site_content', 'active_key': 'site-content'},
         {'title': 'Management', 'url_name': 'panel_resource_list', 'slug': 'management', 'active_key': 'management'},
         {'title': 'Leadership', 'url_name': 'panel_resource_list', 'slug': 'leadership', 'active_key': 'leadership'},
         {'title': 'Yangiliklar', 'url_name': 'panel_resource_list', 'slug': 'news', 'active_key': 'news'},
@@ -106,6 +272,69 @@ def _panel_base_context(active=None):
         'panel_nav': _panel_nav(),
         'panel_active': active or '',
     }
+
+
+def _get_site_content_section(section_slug):
+    section = SITE_CONTENT_SECTION_MAP.get(section_slug)
+    if not section:
+        raise Http404()
+    return section
+
+
+def _get_or_create_site_content_items(section):
+    items = {
+        item.key: item
+        for item in SiteContent.objects.filter(key__in=[field.key for field in section.fields])
+    }
+
+    for order, field in enumerate(section.fields, start=1):
+        if field.key not in items:
+            items[field.key] = SiteContent.objects.create(
+                group=section.group,
+                key=field.key,
+                label=field.label,
+                sort_order=order,
+            )
+
+    return items
+
+
+def _build_site_content_rows(form, section):
+    rows = []
+    for field in section.fields:
+        rows.append({
+            'meta': field,
+            'field_uz': form[f'{field.key}__uz'],
+            'field_ru': form[f'{field.key}__ru'],
+            'field_en': form[f'{field.key}__en'],
+        })
+    return rows
+
+
+def _site_content_sections_summary():
+    all_items = {
+        item.key: item
+        for item in SiteContent.objects.filter(key__in=[
+            field.key
+            for section in SITE_CONTENT_SECTIONS
+            for field in section.fields
+        ])
+    }
+
+    sections = []
+    for section in SITE_CONTENT_SECTIONS:
+        filled_fields = 0
+        for field in section.fields:
+            item = all_items.get(field.key)
+            if item and (item.value_uz or item.value_ru or item.value_en):
+                filled_fields += 1
+
+        sections.append({
+            'section': section,
+            'field_count': len(section.fields),
+            'filled_fields': filled_fields,
+        })
+    return sections
 
 
 def panel_login(request):
@@ -136,9 +365,9 @@ def panel_dashboard(request):
         'cards': [
             {
                 'title': "Sayt matnlari",
-                'value': SiteContent.objects.count(),
-                'description': "Bosh sahifa, footer va location matnlari",
-                'url': reverse('panel_resource_list', kwargs={'slug': 'site-content'}),
+                'value': len(SITE_CONTENT_SECTIONS),
+                'description': "Sectionlar bo'yicha boshqariladigan sayt matnlari",
+                'url': reverse('panel_site_content'),
             },
             {
                 'title': 'Management',
@@ -171,6 +400,41 @@ def panel_dashboard(request):
     return render(request, 'panel/dashboard.html', context)
 
 
+@panel_access_required
+def site_content_sections(request):
+    context = {
+        **_panel_base_context('site-content'),
+        'sections': _site_content_sections_summary(),
+    }
+    return render(request, 'panel/site_content_sections.html', context)
+
+
+@panel_access_required
+def site_content_section_edit(request, section_slug):
+    section = _get_site_content_section(section_slug)
+    items_by_key = _get_or_create_site_content_items(section)
+    form = SiteContentSectionForm(
+        request.POST or None,
+        field_definitions=section.fields,
+        items_by_key=items_by_key,
+    )
+
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, f"{section.title} sectioni yangilandi.")
+        return redirect('panel_site_content_section', section_slug=section.slug)
+
+    context = {
+        **_panel_base_context('site-content'),
+        'section': section,
+        'sections': _site_content_sections_summary(),
+        'rows': _build_site_content_rows(form, section),
+        'page_title': section.title,
+        'page_subtitle': section.description,
+    }
+    return render(request, 'panel/site_content_section_form.html', context)
+
+
 def _get_resource(slug):
     resource = PANEL_RESOURCES.get(slug)
     if not resource:
@@ -180,6 +444,9 @@ def _get_resource(slug):
 
 @panel_access_required
 def resource_list(request, slug):
+    if slug == 'site-content':
+        return redirect('panel_site_content')
+
     resource = _get_resource(slug)
     queryset = resource.model.objects.all().order_by(*resource.ordering)
     paginator = Paginator(queryset, 15)
@@ -196,6 +463,9 @@ def resource_list(request, slug):
 
 @panel_access_required
 def resource_create(request, slug):
+    if slug == 'site-content':
+        return redirect('panel_site_content')
+
     resource = _get_resource(slug)
     form = resource.form_class(request.POST or None, request.FILES or None)
 
@@ -216,6 +486,9 @@ def resource_create(request, slug):
 
 @panel_access_required
 def resource_edit(request, slug, pk):
+    if slug == 'site-content':
+        return redirect('panel_site_content')
+
     resource = _get_resource(slug)
     instance = get_object_or_404(resource.model, pk=pk)
     form = resource.form_class(request.POST or None, request.FILES or None, instance=instance)
@@ -238,6 +511,9 @@ def resource_edit(request, slug, pk):
 
 @panel_access_required
 def resource_delete(request, slug, pk):
+    if slug == 'site-content':
+        return redirect('panel_site_content')
+
     resource = _get_resource(slug)
     instance = get_object_or_404(resource.model, pk=pk)
 

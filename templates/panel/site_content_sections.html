@@ -1,0 +1,26 @@
+{% extends 'panel/base.html' %}
+
+{% block title %}Sayt matnlari | Texnopark Panel{% endblock %}
+{% block page_title %}Sayt matnlari{% endblock %}
+{% block page_subtitle %}Matnlar sectionlarga bo'lingan. Kerakli bo'limni tanlab, uch tilda tahrir qiling.{% endblock %}
+
+{% block panel_content %}
+<section class="panel-section-grid">
+    {% for item in sections %}
+        <a href="{% url 'panel_site_content_section' item.section.slug %}" class="panel-card-link">
+            <article class="panel-card panel-section-card">
+                <div class="panel-section-card-top">
+                    <span class="panel-section-chip">{{ item.section.group|title }}</span>
+                    <span class="panel-section-progress">{{ item.filled_fields }}/{{ item.field_count }}</span>
+                </div>
+                <h3 class="panel-section-title">{{ item.section.title }}</h3>
+                <p class="panel-card-text">{{ item.section.description }}</p>
+                <div class="panel-section-footer">
+                    <span>{{ item.field_count }} ta maydon</span>
+                    <strong>Tahrirlash</strong>
+                </div>
+            </article>
+        </a>
+    {% endfor %}
+</section>
+{% endblock %}

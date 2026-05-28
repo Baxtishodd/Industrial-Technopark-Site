@@ -1,0 +1,73 @@
+{% extends 'panel/base.html' %}
+
+{% block title %}{{ section.title }} | Texnopark Panel{% endblock %}
+{% block page_title %}{{ page_title }}{% endblock %}
+{% block page_subtitle %}{{ page_subtitle }}{% endblock %}
+
+{% block panel_content %}
+<section class="panel-section-tabs">
+    {% for item in sections %}
+        <a href="{% url 'panel_site_content_section' item.section.slug %}" class="panel-section-tab {% if item.section.slug == section.slug %}active{% endif %}">
+            {{ item.section.title }}
+        </a>
+    {% endfor %}
+</section>
+
+<section class="panel-block">
+    <div class="panel-block-header">
+        <div>
+            <h3>{{ section.title }}</h3>
+            <p class="panel-muted mb-0">{{ section.description }}</p>
+        </div>
+        <a href="{% url 'panel_site_content' %}">Barcha sectionlar</a>
+    </div>
+
+    <form method="post" class="panel-section-form">
+        {% csrf_token %}
+
+        {% for row in rows %}
+            <article class="panel-content-item">
+                <div class="panel-content-item-header">
+                    <div>
+                        <h4>{{ row.meta.label }}</h4>
+                        {% if row.meta.help_text %}
+                            <p>{{ row.meta.help_text }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="panel-language-grid">
+                    <div class="panel-language-card">
+                        <label class="form-label" for="{{ row.field_uz.id_for_label }}">Uzbek</label>
+                        {{ row.field_uz }}
+                        {% if row.field_uz.errors %}
+                            <div class="form-error">{{ row.field_uz.errors|join:', ' }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="panel-language-card">
+                        <label class="form-label" for="{{ row.field_ru.id_for_label }}">Russian</label>
+                        {{ row.field_ru }}
+                        {% if row.field_ru.errors %}
+                            <div class="form-error">{{ row.field_ru.errors|join:', ' }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="panel-language-card">
+                        <label class="form-label" for="{{ row.field_en.id_for_label }}">English</label>
+                        {{ row.field_en }}
+                        {% if row.field_en.errors %}
+                            <div class="form-error">{{ row.field_en.errors|join:', ' }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </article>
+        {% endfor %}
+
+        <div class="panel-form-actions">
+            <a href="{% url 'panel_site_content' %}" class="btn btn-outline-secondary">Ortga</a>
+            <button type="submit" class="btn btn-primary">Sectionni saqlash</button>
+        </div>
+    </form>
+</section>
+{% endblock %}

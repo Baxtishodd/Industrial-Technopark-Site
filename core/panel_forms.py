@@ -37,6 +37,41 @@ class SiteContentForm(StyledModelForm):
         }
 
 
+class SiteContentSectionForm(forms.Form):
+    def __init__(self, *args, field_definitions, items_by_key, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.field_definitions = field_definitions
+        self.items_by_key = items_by_key
+
+        for definition in self.field_definitions:
+            for lang_code, lang_label in (('uz', 'Uzbek'), ('ru', 'Russian'), ('en', 'English')):
+                field_name = f"{definition.key}__{lang_code}"
+                self.fields[field_name] = forms.CharField(
+                    required=False,
+                    label=lang_label,
+                    widget=self._build_widget(definition.widget, definition.rows),
+                )
+                self.initial[field_name] = getattr(self.items_by_key[definition.key], f"value_{lang_code}", "")
+
+    @staticmethod
+    def _build_widget(widget_type, rows):
+        attrs = {'class': 'form-control'}
+        if widget_type == 'textarea':
+            attrs['rows'] = rows
+            return forms.Textarea(attrs=attrs)
+        if widget_type == 'url':
+            return forms.URLInput(attrs=attrs)
+        return forms.TextInput(attrs=attrs)
+
+    def save(self):
+        for definition in self.field_definitions:
+            item = self.items_by_key[definition.key]
+            item.value_uz = self.cleaned_data.get(f"{definition.key}__uz", "")
+            item.value_ru = self.cleaned_data.get(f"{definition.key}__ru", "")
+            item.value_en = self.cleaned_data.get(f"{definition.key}__en", "")
+            item.save(update_fields=['value_uz', 'value_ru', 'value_en'])
+
+
 class ManagementForm(StyledModelForm):
     class Meta:
         model = Management
