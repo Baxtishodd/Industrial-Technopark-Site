@@ -1,0 +1,59 @@
+{% extends 'panel/base.html' %}
+
+{% block title %}Dashboard | Texnopark Panel{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_subtitle %}Asosiy bo'limlar bo'yicha tezkor boshqaruv{% endblock %}
+
+{% block panel_content %}
+<section class="panel-grid">
+    {% for card in cards %}
+        <a href="{{ card.url }}" class="panel-card-link">
+            <article class="panel-card">
+                <p class="panel-card-label">{{ card.title }}</p>
+                <h2 class="panel-card-value">{{ card.value }}</h2>
+                <p class="panel-card-text">{{ card.description }}</p>
+            </article>
+        </a>
+    {% endfor %}
+</section>
+
+<section class="panel-two-column">
+    <div class="panel-block">
+        <div class="panel-block-header">
+            <h3>So'nggi murojaatlar</h3>
+            <a href="{% url 'panel_submissions' %}">Barchasi</a>
+        </div>
+        {% if recent_submissions %}
+            <div class="panel-list">
+                {% for item in recent_submissions %}
+                    <a href="{% url 'panel_submission_detail' item.pk %}" class="panel-list-item">
+                        <strong>{{ item.name }}</strong>
+                        <span>{{ item.get_source_display }} · {{ item.created_at|date:'d.m.Y H:i' }}</span>
+                    </a>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="panel-empty">Murojaatlar hali yo'q.</p>
+        {% endif %}
+    </div>
+
+    <div class="panel-block">
+        <div class="panel-block-header">
+            <h3>So'nggi yangiliklar</h3>
+            <a href="{% url 'panel_resource_list' 'news' %}">Barchasi</a>
+        </div>
+        {% if recent_news %}
+            <div class="panel-list">
+                {% for item in recent_news %}
+                    <a href="{% url 'panel_resource_edit' 'news' item.pk %}" class="panel-list-item">
+                        <strong>{{ item.title_uz }}</strong>
+                        <span>{{ item.published_at|date:'d.m.Y' }} · {{ item.get_category_display }}</span>
+                    </a>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="panel-empty">Yangiliklar hali kiritilmagan.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

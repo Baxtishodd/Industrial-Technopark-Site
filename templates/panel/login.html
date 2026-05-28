@@ -1,0 +1,45 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>Texnopark Panel Login</title>
+    <link href="{% static 'img/favicon.ico' %}" rel="icon">
+    <link href="{% static 'css/bootstrap.min.css' %}" rel="stylesheet">
+    <link href="{% static 'css/panel.css' %}" rel="stylesheet">
+</head>
+<body class="panel-login-body">
+    <div class="panel-login-card">
+        <div class="panel-login-badge">Custom Admin Panel</div>
+        <h1 class="panel-login-title">Texnopark boshqaruv paneli</h1>
+        <p class="panel-login-text">Sayt ma'lumotlarini kiritish va yangilash uchun tizimga kiring.</p>
+
+        <form method="post" class="panel-form-stack">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <div>
+                <label class="form-label" for="{{ form.username.id_for_label }}">Login</label>
+                {{ form.username }}
+                {% if form.username.errors %}
+                    <div class="form-error">{{ form.username.errors|join:', ' }}</div>
+                {% endif %}
+            </div>
+
+            <div>
+                <label class="form-label" for="{{ form.password.id_for_label }}">Parol</label>
+                {{ form.password }}
+                {% if form.password.errors %}
+                    <div class="form-error">{{ form.password.errors|join:', ' }}</div>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">Kirish</button>
+        </form>
+    </div>
+</body>
+</html>

@@ -1,0 +1,42 @@
+{% extends 'panel/base.html' %}
+
+{% block title %}{{ page_title }} | Texnopark Panel{% endblock %}
+{% block page_title %}{{ page_title }}{% endblock %}
+{% block page_subtitle %}Ma'lumotlarni to'ldiring va saqlang{% endblock %}
+
+{% block panel_content %}
+<section class="panel-block panel-form-block">
+    <form method="post" enctype="multipart/form-data" class="panel-form-grid">
+        {% csrf_token %}
+
+        {% for field in form %}
+            <div class="{% if field.name == 'value_uz' or field.name == 'value_ru' or field.name == 'value_en' or field.name == 'body_uz' or field.name == 'body_ru' or field.name == 'body_en' %}panel-field-full{% endif %}">
+                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}
+                    <div class="panel-help">{{ field.help_text }}</div>
+                {% endif %}
+                {% if field.errors %}
+                    <div class="form-error">{{ field.errors|join:', ' }}</div>
+                {% endif %}
+            </div>
+        {% endfor %}
+
+        <div class="panel-form-actions">
+            <a href="{% url 'panel_resource_list' resource.slug %}" class="btn btn-outline-secondary">Bekor qilish</a>
+            <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
+        </div>
+    </form>
+    {% if object and object.avatar %}
+        <div class="panel-preview mt-4">
+            <p class="panel-muted mb-2">Joriy rasm</p>
+            <img src="{{ object.avatar.url }}" alt="" class="panel-preview-image">
+        </div>
+    {% elif object and object.image %}
+        <div class="panel-preview mt-4">
+            <p class="panel-muted mb-2">Joriy rasm</p>
+            <img src="{{ object.image.url }}" alt="" class="panel-preview-image">
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends 'panel/base.html' %}
+
+{% block title %}O'chirish | Texnopark Panel{% endblock %}
+{% block page_title %}Yozuvni o'chirish{% endblock %}
+{% block page_subtitle %}Bu amal ortga qaytarilmaydi{% endblock %}
+
+{% block panel_content %}
+<section class="panel-block panel-delete-block">
+    <p class="mb-4">
+        <strong>{{ resource.title }}</strong> bo'limidagi
+        <strong>{{ object }}</strong> yozuvini o'chirmoqchimisiz?
+    </p>
+
+    <form method="post" class="panel-inline-actions">
+        {% csrf_token %}
+        <a href="{% url 'panel_resource_list' resource.slug %}" class="btn btn-outline-secondary">Bekor qilish</a>
+        <button type="submit" class="btn btn-danger">Ha, o'chirish</button>
+    </form>
+</section>
+{% endblock %}

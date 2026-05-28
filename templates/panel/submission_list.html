@@ -1,0 +1,58 @@
+{% extends 'panel/base.html' %}
+
+{% block title %}Murojaatlar | Texnopark Panel{% endblock %}
+{% block page_title %}Murojaatlar{% endblock %}
+{% block page_subtitle %}Saytdan kelgan forma yuborishlari{% endblock %}
+
+{% block panel_content %}
+<section class="panel-block">
+    <div class="panel-block-header">
+        <div>
+            <h3>Murojaatlar ro'yxati</h3>
+            <p class="panel-muted mb-0">Jami: {{ page_obj.paginator.count }} ta</p>
+        </div>
+    </div>
+
+    {% if page_obj.object_list %}
+        <div class="table-responsive">
+            <table class="table panel-table align-middle">
+                <thead>
+                    <tr>
+                        <th>Sana</th>
+                        <th>Manba</th>
+                        <th>Ism</th>
+                        <th>Telefon</th>
+                        <th>Telegram</th>
+                        <th>Holat</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in page_obj.object_list %}
+                        <tr>
+                            <td>{{ item.created_at|date:'d.m.Y H:i' }}</td>
+                            <td>{{ item.get_source_display }}</td>
+                            <td>{{ item.name }}</td>
+                            <td>{{ item.phone|default:'-' }}</td>
+                            <td>{% if item.telegram_sent %}Yuborilgan{% else %}Yuborilmagan{% endif %}</td>
+                            <td>
+                                {% if item.is_processed %}
+                                    <span class="badge bg-success">Ko'rilgan</span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">Yangi</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'panel_submission_detail' item.pk %}" class="btn btn-sm btn-outline-primary">Ko'rish</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include 'panel/snippets/pagination.html' with page_obj=page_obj %}
+    {% else %}
+        <p class="panel-empty">Murojaatlar yo'q.</p>
+    {% endif %}
+</section>
+{% endblock %}

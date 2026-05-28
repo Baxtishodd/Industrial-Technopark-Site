@@ -1,0 +1,61 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>{% block title %}Texnopark Panel{% endblock %}</title>
+    <link href="{% static 'img/favicon.ico' %}" rel="icon">
+    <link href="{% static 'css/bootstrap.min.css' %}" rel="stylesheet">
+    <link href="{% static 'css/panel.css' %}" rel="stylesheet">
+</head>
+<body class="panel-body">
+<div class="panel-shell">
+    <aside class="panel-sidebar">
+        <div>
+            <a href="{% url 'panel_dashboard' %}" class="panel-brand">Texnopark Panel</a>
+            <p class="panel-subtitle">Sayt ma'lumotlarini boshqarish</p>
+        </div>
+
+        <nav class="panel-nav">
+            {% for item in panel_nav %}
+                {% if item.slug %}
+                    <a href="{% url item.url_name item.slug %}" class="panel-nav-link {% if panel_active == item.active_key %}active{% endif %}">
+                        {{ item.title }}
+                    </a>
+                {% else %}
+                    <a href="{% url item.url_name %}" class="panel-nav-link {% if panel_active == item.active_key %}active{% endif %}">
+                        {{ item.title }}
+                    </a>
+                {% endif %}
+            {% endfor %}
+        </nav>
+
+        <div class="panel-sidebar-footer">
+            <div class="small text-white-50 mb-2">{{ request.user.username }}</div>
+            <a href="{% url 'panel_logout' %}" class="btn btn-outline-light btn-sm w-100">Chiqish</a>
+        </div>
+    </aside>
+
+    <main class="panel-main">
+        <header class="panel-header">
+            <div>
+                <h1 class="panel-page-title">{% block page_title %}Panel{% endblock %}</h1>
+                <p class="panel-page-subtitle">{% block page_subtitle %}Boshqaruv sahifasi{% endblock %}</p>
+            </div>
+            <a href="{% url 'home' %}" class="btn btn-light">Saytni ochish</a>
+        </header>
+
+        {% if messages %}
+            <div class="panel-messages">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} mb-3">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block panel_content %}{% endblock %}
+    </main>
+</div>
+</body>
+</html>

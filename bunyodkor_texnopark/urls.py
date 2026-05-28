@@ -13,6 +13,7 @@ urlpatterns = [
 
 urlpatterns += i18n_patterns(
     path('admin/', admin.site.urls),
+    path('panel/', include('core.panel_urls')),
     path('', include('core.urls')),
     path('news/', include('news.urls')),
     path('rezidents/', include('rezidents.urls')),

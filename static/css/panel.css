@@ -1,0 +1,349 @@
+:root {
+    --panel-bg: #f4f7fb;
+    --panel-surface: #ffffff;
+    --panel-sidebar: linear-gradient(180deg, #0f2f5c 0%, #154179 100%);
+    --panel-primary: #1c6dd0;
+    --panel-primary-dark: #134d94;
+    --panel-text: #17304d;
+    --panel-muted: #6b7a90;
+    --panel-border: #dfe6ef;
+    --panel-shadow: 0 20px 45px rgba(17, 40, 72, 0.08);
+}
+
+body.panel-body,
+body.panel-login-body {
+    margin: 0;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    background:
+        radial-gradient(circle at top right, rgba(28, 109, 208, 0.12), transparent 28%),
+        linear-gradient(180deg, #f8fbff 0%, var(--panel-bg) 100%);
+    color: var(--panel-text);
+}
+
+.panel-shell {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 290px 1fr;
+}
+
+.panel-sidebar {
+    background: var(--panel-sidebar);
+    color: #fff;
+    padding: 32px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.panel-brand {
+    display: inline-block;
+    color: #fff;
+    text-decoration: none;
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.panel-subtitle {
+    color: rgba(255, 255, 255, 0.72);
+    margin: 8px 0 0;
+}
+
+.panel-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.panel-nav-link {
+    text-decoration: none;
+    color: rgba(255, 255, 255, 0.82);
+    padding: 12px 14px;
+    border-radius: 14px;
+    transition: 0.2s ease;
+}
+
+.panel-nav-link:hover,
+.panel-nav-link.active {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.panel-main {
+    padding: 28px;
+}
+
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.panel-page-title {
+    margin: 0;
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+.panel-page-subtitle,
+.panel-muted {
+    color: var(--panel-muted);
+}
+
+.panel-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.panel-card-link {
+    text-decoration: none;
+    color: inherit;
+}
+
+.panel-card,
+.panel-block {
+    background: var(--panel-surface);
+    border: 1px solid var(--panel-border);
+    border-radius: 22px;
+    box-shadow: var(--panel-shadow);
+}
+
+.panel-card {
+    padding: 22px;
+    min-height: 180px;
+}
+
+.panel-card-label {
+    margin: 0 0 12px;
+    color: var(--panel-muted);
+}
+
+.panel-card-value {
+    margin: 0 0 10px;
+    font-size: 2.3rem;
+    color: var(--panel-primary-dark);
+}
+
+.panel-card-text {
+    margin: 0;
+    line-height: 1.6;
+}
+
+.panel-two-column {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 18px;
+}
+
+.panel-block {
+    padding: 24px;
+}
+
+.panel-block-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.panel-block-header h3 {
+    margin: 0;
+    font-size: 1.2rem;
+}
+
+.panel-block-header a {
+    color: var(--panel-primary);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.panel-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.panel-list-item {
+    text-decoration: none;
+    color: inherit;
+    border: 1px solid var(--panel-border);
+    border-radius: 16px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: 0.2s ease;
+}
+
+.panel-list-item:hover {
+    border-color: rgba(28, 109, 208, 0.35);
+    transform: translateY(-1px);
+}
+
+.panel-list-item span {
+    color: var(--panel-muted);
+    font-size: 0.92rem;
+}
+
+.panel-empty {
+    margin: 0;
+    color: var(--panel-muted);
+}
+
+.panel-table th {
+    color: var(--panel-muted);
+    font-weight: 600;
+    border-bottom-color: var(--panel-border);
+}
+
+.panel-table td {
+    vertical-align: middle;
+    border-bottom-color: var(--panel-border);
+}
+
+.panel-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.panel-pagination-wrap {
+    margin-top: 18px;
+    display: flex;
+    justify-content: end;
+}
+
+.panel-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.panel-field-full,
+.panel-form-actions {
+    grid-column: 1 / -1;
+}
+
+.panel-help,
+.form-error {
+    margin-top: 6px;
+    font-size: 0.9rem;
+}
+
+.panel-help {
+    color: var(--panel-muted);
+}
+
+.form-error {
+    color: #c0392b;
+}
+
+.panel-form-actions {
+    display: flex;
+    justify-content: end;
+    gap: 12px;
+    margin-top: 6px;
+}
+
+.panel-preview-image {
+    max-width: 220px;
+    border-radius: 18px;
+    border: 1px solid var(--panel-border);
+}
+
+.panel-inline-actions {
+    display: flex;
+    gap: 12px;
+}
+
+.panel-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.panel-detail-grid span {
+    display: block;
+    font-size: 0.88rem;
+    color: var(--panel-muted);
+    margin-bottom: 4px;
+}
+
+.panel-message-box {
+    border: 1px solid var(--panel-border);
+    border-radius: 18px;
+    padding: 18px;
+    background: #f8fbff;
+}
+
+.panel-login-body {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+}
+
+.panel-login-card {
+    width: min(100%, 460px);
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid rgba(223, 230, 239, 0.9);
+    box-shadow: var(--panel-shadow);
+    border-radius: 28px;
+    padding: 32px;
+}
+
+.panel-login-badge {
+    display: inline-flex;
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: rgba(28, 109, 208, 0.12);
+    color: var(--panel-primary-dark);
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.panel-login-title {
+    margin: 18px 0 10px;
+    font-size: 2rem;
+}
+
+.panel-login-text {
+    color: var(--panel-muted);
+    line-height: 1.6;
+    margin-bottom: 24px;
+}
+
+.panel-form-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.panel-sidebar-footer {
+    margin-top: auto;
+}
+
+@media (max-width: 991px) {
+    .panel-shell {
+        grid-template-columns: 1fr;
+    }
+
+    .panel-sidebar {
+        padding-bottom: 18px;
+    }
+
+    .panel-two-column,
+    .panel-form-grid,
+    .panel-detail-grid {
+        grid-template-columns: 1fr;
+    }
+}

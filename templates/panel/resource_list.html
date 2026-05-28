@@ -1,0 +1,50 @@
+{% extends 'panel/base.html' %}
+{% load panel_extras %}
+
+{% block title %}{{ resource.title }} | Texnopark Panel{% endblock %}
+{% block page_title %}{{ resource.title }}{% endblock %}
+{% block page_subtitle %}Ro'yxat va tahrirlash boshqaruvi{% endblock %}
+
+{% block panel_content %}
+<section class="panel-block">
+    <div class="panel-block-header">
+        <div>
+            <h3>{{ resource.title }}</h3>
+            <p class="panel-muted mb-0">Jami: {{ page_obj.paginator.count }} ta yozuv</p>
+        </div>
+        <a href="{% url 'panel_resource_create' resource.slug %}" class="btn btn-primary">{{ resource.create_label }}</a>
+    </div>
+
+    {% if page_obj.object_list %}
+        <div class="table-responsive">
+            <table class="table panel-table align-middle">
+                <thead>
+                    <tr>
+                        {% for column in list_columns %}
+                            <th>{{ column|column_label }}</th>
+                        {% endfor %}
+                        <th>Amallar</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for object in page_obj.object_list %}
+                        <tr>
+                            {% for column in list_columns %}
+                                <td>{{ object|display_attr:column }}</td>
+                            {% endfor %}
+                            <td class="panel-actions">
+                                <a href="{% url 'panel_resource_edit' resource.slug object.pk %}" class="btn btn-sm btn-outline-primary">Tahrirlash</a>
+                                <a href="{% url 'panel_resource_delete' resource.slug object.pk %}" class="btn btn-sm btn-outline-danger">O'chirish</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% include 'panel/snippets/pagination.html' with page_obj=page_obj %}
+    {% else %}
+        <p class="panel-empty">{{ resource.empty_text }}</p>
+    {% endif %}
+</section>
+{% endblock %}

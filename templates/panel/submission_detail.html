@@ -1,0 +1,41 @@
+{% extends 'panel/base.html' %}
+
+{% block title %}Murojaat | Texnopark Panel{% endblock %}
+{% block page_title %}Murojaat tafsiloti{% endblock %}
+{% block page_subtitle %}Kelgan xabarni ko'rish va statusini yangilash{% endblock %}
+
+{% block panel_content %}
+<section class="panel-two-column">
+    <div class="panel-block">
+        <div class="panel-block-header">
+            <h3>{{ submission.name }}</h3>
+            <a href="{% url 'panel_submissions' %}">Ortga</a>
+        </div>
+
+        <div class="panel-detail-grid">
+            <div><span>Manba</span><strong>{{ submission.get_source_display }}</strong></div>
+            <div><span>Sana</span><strong>{{ submission.created_at|date:'d.m.Y H:i' }}</strong></div>
+            <div><span>Email</span><strong>{{ submission.email|default:'-' }}</strong></div>
+            <div><span>Telefon</span><strong>{{ submission.phone|default:'-' }}</strong></div>
+            <div><span>Telegram</span><strong>{% if submission.telegram_sent %}Yuborilgan{% else %}Yuborilmagan{% endif %}</strong></div>
+            <div><span>Xatolik</span><strong>{{ submission.telegram_error|default:'-' }}</strong></div>
+        </div>
+
+        <div class="panel-message-box">
+            {{ submission.message|linebreaks }}
+        </div>
+    </div>
+
+    <div class="panel-block">
+        <h3>Status</h3>
+        <form method="post" class="panel-form-stack">
+            {% csrf_token %}
+            <div class="form-check mb-3">
+                {{ form.is_processed }}
+                <label class="form-check-label" for="{{ form.is_processed.id_for_label }}">Ko'rib chiqildi</label>
+            </div>
+            <button type="submit" class="btn btn-primary">Saqlash</button>
+        </form>
+    </div>
+</section>
+{% endblock %}
