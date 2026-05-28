@@ -1,9 +1,10 @@
-from .models import SiteContent
+from .seo import build_default_seo
+from .site_content import get_site_content_map
 
 
 def site_content(request):
-    content = {
-        item.key: item.get_value()
-        for item in SiteContent.objects.all()
-    }
-    return {'site_content': content}
+    return {'site_content': get_site_content_map(request)}
+
+
+def default_seo(request):
+    return {'default_seo': build_default_seo(request)}

@@ -1,14 +1,48 @@
 {% load static %}
 {% load i18n %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ LANGUAGE_CODE|default:'ru' }}">
 
 <head>
     <meta charset="utf-8">
-    <title>BUNYODKOR - Industrial Technopark</title>
+    <title>{% if seo %}{{ seo.title }}{% else %}{{ default_seo.title }}{% endif %}</title>
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
-    <meta content="" name="keywords">
-    <meta content="" name="description">
+    <meta name="description" content="{% if seo %}{{ seo.description }}{% else %}{{ default_seo.description }}{% endif %}">
+    <meta name="keywords" content="{% if seo %}{{ seo.keywords }}{% else %}{{ default_seo.keywords }}{% endif %}">
+    <meta name="robots" content="{% if seo %}{{ seo.robots }}{% else %}{{ default_seo.robots }}{% endif %}">
+    <link rel="canonical" href="{% if seo %}{{ seo.canonical_url }}{% else %}{{ default_seo.canonical_url }}{% endif %}">
+
+    {% with seo_data=seo|default:default_seo %}
+    {% for lang_code, lang_url in seo_data.alternate_urls.items %}
+    <link rel="alternate" hreflang="{{ lang_code }}" href="{{ lang_url }}">
+    {% endfor %}
+    <link rel="alternate" hreflang="x-default" href="{{ seo_data.x_default_url }}">
+
+    <meta property="og:type" content="{{ seo_data.og_type }}">
+    <meta property="og:title" content="{{ seo_data.title }}">
+    <meta property="og:description" content="{{ seo_data.description }}">
+    <meta property="og:url" content="{{ seo_data.canonical_url }}">
+    <meta property="og:site_name" content="{{ seo_data.site_name }}">
+    <meta property="og:locale" content="{{ seo_data.locale }}">
+    <meta property="og:image" content="{{ seo_data.image }}">
+    <meta property="og:image:alt" content="{{ seo_data.site_name }}">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ seo_data.title }}">
+    <meta name="twitter:description" content="{{ seo_data.description }}">
+    <meta name="twitter:image" content="{{ seo_data.image }}">
+
+    {% if seo_data.published_time %}
+    <meta property="article:published_time" content="{{ seo_data.published_time }}">
+    {% endif %}
+    {% if seo_data.modified_time %}
+    <meta property="article:modified_time" content="{{ seo_data.modified_time }}">
+    {% endif %}
+
+    {% for item in seo_data.structured_data %}
+    <script type="application/ld+json">{{ item|safe }}</script>
+    {% endfor %}
+    {% endwith %}
 
     <!-- Favicon -->
     <link href="{% static 'img/favicon.ico' %}" rel="icon">
@@ -41,6 +75,7 @@
 
       gtag('config', 'G-PLZD0JNZXN');
     </script>
+    {% block extra_head %}{% endblock %}
 </head>
 
 <body>

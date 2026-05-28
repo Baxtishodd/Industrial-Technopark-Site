@@ -1,4 +1,7 @@
 from django.shortcuts import render, get_object_or_404
+from django.utils.translation import gettext as _
+
+from core.seo import build_article_schema, build_seo
 from .models import News, NewsCategory, Album, Document, DocumentCategory
 
 
@@ -21,8 +24,29 @@ def news_detail(request, pk):
     news.views += 1
     news.save(update_fields=['views'])
 
+    seo = build_seo(
+        request,
+        title=news.get_title(),
+        description=news.get_body(),
+        image=news.image.url if news.image else "",
+        og_type="article",
+        published_time=news.published_at,
+        modified_time=news.created_at,
+        structured_data=[
+            build_article_schema(
+                request,
+                headline=news.get_title(),
+                description=news.get_body(),
+                image=news.image.url if news.image else "",
+                published_at=news.published_at,
+                modified_at=news.created_at,
+            )
+        ],
+    )
+
     return render(request, 'news/news_detail.html', {
         'news': news,
+        'seo': seo,
     })
 
 
@@ -36,9 +60,18 @@ def gallery_list(request):
 def gallery_detail(request, pk):
     album = get_object_or_404(Album, pk=pk)
     images = album.images.all()
+    seo = build_seo(
+        request,
+        title=album.get_title(),
+        description=_("Photo gallery for %(title)s at Bunyodkor Industrial Technopark.") % {
+            "title": album.get_title(),
+        },
+        image=album.cover.url if album.cover else "",
+    )
     return render(request, 'news/gallery_detail.html', {
         'album': album,
         'images': images,
+        'seo': seo,
     })
 
 
