@@ -10,7 +10,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
 from contact.models import ContactSubmission
-from core.models import Leadership, Management, SiteContent
+from core.models import Leadership, Management, PartnerLogo, SiteContent
 from news.models import News
 
 from .panel_forms import (
@@ -18,6 +18,7 @@ from .panel_forms import (
     LeadershipForm,
     ManagementForm,
     NewsForm,
+    PartnerLogoForm,
     SiteContentForm,
     SiteContentSectionForm,
 )
@@ -83,6 +84,16 @@ PANEL_RESOURCES = {
         create_label="Yangi leadership qo'shish",
         empty_text="Hozircha leadership ma'lumotlari yo'q.",
         ordering=('order', 'fullname_uz'),
+    ),
+    'partner-logos': PanelResource(
+        slug='partner-logos',
+        title='Vendor logolari',
+        model=PartnerLogo,
+        form_class=PartnerLogoForm,
+        list_columns=('order', 'name', 'website_url', 'is_active'),
+        create_label="Yangi logo qo'shish",
+        empty_text="Hozircha vendor logolar yo'q.",
+        ordering=('order', 'name'),
     ),
     'news': PanelResource(
         slug='news',
@@ -262,6 +273,7 @@ def _panel_nav():
         {'title': 'Sayt matnlari', 'url_name': 'panel_site_content', 'active_key': 'site-content'},
         {'title': 'Management', 'url_name': 'panel_resource_list', 'slug': 'management', 'active_key': 'management'},
         {'title': 'Leadership', 'url_name': 'panel_resource_list', 'slug': 'leadership', 'active_key': 'leadership'},
+        {'title': 'Vendor logolari', 'url_name': 'panel_resource_list', 'slug': 'partner-logos', 'active_key': 'partner-logos'},
         {'title': 'Yangiliklar', 'url_name': 'panel_resource_list', 'slug': 'news', 'active_key': 'news'},
         {'title': 'Murojaatlar', 'url_name': 'panel_submissions', 'active_key': 'submissions'},
     ]

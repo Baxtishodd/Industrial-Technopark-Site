@@ -57,6 +57,12 @@ def leadership_upload_path(instance, filename):
     return f"leadership/{today}/{uuid.uuid4()}.{ext}"
 
 
+def partner_logo_upload_path(instance, filename):
+    ext = filename.split('.')[-1]
+    today = datetime.now().strftime("%Y/%m/%d")
+    return f"partner-logos/{today}/{uuid.uuid4()}.{ext}"
+
+
 class Leadership(TranslatableContentMixin, models.Model):
     avatar = models.ImageField(upload_to=leadership_upload_path)
 
@@ -81,6 +87,22 @@ class Leadership(TranslatableContentMixin, models.Model):
 
     def get_position(self):
         return self.translated_value('position')
+
+
+class PartnerLogo(models.Model):
+    name = models.CharField(max_length=255)
+    logo = models.ImageField(upload_to=partner_logo_upload_path)
+    website_url = models.URLField(blank=True)
+    order = models.PositiveIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ['order', 'name']
+        verbose_name = 'Partner logo'
+        verbose_name_plural = 'Partner logos'
+
+    def __str__(self):
+        return self.name
 
 
 class SiteContent(TranslatableContentMixin, models.Model):
@@ -112,7 +134,6 @@ class SiteContent(TranslatableContentMixin, models.Model):
 
     def get_value(self):
         return self.translated_value('value')
-
 
 
 

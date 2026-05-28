@@ -4,7 +4,7 @@ from django.contrib import messages
 from django.shortcuts import redirect, render
 
 from contact.models import ContactSubmission
-from core.models import Leadership, Management
+from core.models import Leadership, Management, PartnerLogo
 
 
 def _send_telegram(text: str) -> tuple[bool, str]:
@@ -72,7 +72,8 @@ def home(request):
     if request.method == "POST":
         return _handle_submission(request, ContactSubmission.Source.HOME, "home")
 
-    return render(request, 'core/home.html')
+    partner_logos = PartnerLogo.objects.filter(is_active=True).order_by('order', 'name')
+    return render(request, 'core/home.html', {'partner_logos': partner_logos})
 
 
 def electric_power(request):

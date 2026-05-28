@@ -567,3 +567,27 @@ h6,
     background: #ddd;
     z-index: 0;
 }
+/********** Vendor Logos Fallback CSS **********/
+.vendor-carousel:not(.owl-loaded) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 24px;
+}
+
+.vendor-carousel:not(.owl-loaded) a,
+.vendor-carousel.owl-loaded .owl-item a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.vendor-carousel:not(.owl-loaded) img,
+.vendor-carousel.owl-loaded .owl-item img {
+    width: auto !important;
+    max-width: 100%;
+    max-height: 72px;
+    object-fit: contain;
+    margin: 0 auto;
+}

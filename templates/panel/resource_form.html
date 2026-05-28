@@ -32,6 +32,11 @@
             <p class="panel-muted mb-2">Joriy rasm</p>
             <img src="{{ object.avatar.url }}" alt="" class="panel-preview-image">
         </div>
+    {% elif object and object.logo %}
+        <div class="panel-preview mt-4">
+            <p class="panel-muted mb-2">Joriy rasm</p>
+            <img src="{{ object.logo.url }}" alt="" class="panel-preview-image">
+        </div>
     {% elif object and object.image %}
         <div class="panel-preview mt-4">
             <p class="panel-muted mb-2">Joriy rasm</p>

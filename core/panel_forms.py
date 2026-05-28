@@ -1,7 +1,7 @@
 from django import forms
 
 from contact.models import ContactSubmission
-from core.models import Leadership, Management, SiteContent
+from core.models import Leadership, Management, PartnerLogo, SiteContent
 from news.models import News
 
 
@@ -87,6 +87,12 @@ class ManagementForm(StyledModelForm):
             'phone',
             'email',
         ]
+
+
+class PartnerLogoForm(StyledModelForm):
+    class Meta:
+        model = PartnerLogo
+        fields = ['order', 'is_active', 'name', 'website_url', 'logo']
 
 
 class LeadershipForm(StyledModelForm):

@@ -432,11 +432,23 @@
     <div class="container py-5 mb-5">
         <div class="bg-white">
             <div class="owl-carousel vendor-carousel">
-                <img src="{% static 'img/vendor-1.jpg' %}" alt="">
-                <img src="{% static 'img/vendor-2.jpg' %}" alt="">
-                <img src="{% static 'img/vendor-3.jpg' %}" alt="">
-                <img src="{% static 'img/vendor-4.png' %}" alt="">
-                <img src="{% static 'img/vendor-5.jpg' %}" alt="">
+                {% if partner_logos %}
+                    {% for item in partner_logos %}
+                        {% if item.website_url %}
+                            <a href="{{ item.website_url }}" target="_blank" rel="noopener noreferrer">
+                                <img src="{{ item.logo.url }}" alt="{{ item.name }}">
+                            </a>
+                        {% else %}
+                            <img src="{{ item.logo.url }}" alt="{{ item.name }}">
+                        {% endif %}
+                    {% endfor %}
+                {% else %}
+                    <img src="{% static 'img/vendor-1.jpg' %}" alt="">
+                    <img src="{% static 'img/vendor-2.jpg' %}" alt="">
+                    <img src="{% static 'img/vendor-3.jpg' %}" alt="">
+                    <img src="{% static 'img/vendor-4.png' %}" alt="">
+                    <img src="{% static 'img/vendor-5.jpg' %}" alt="">
+                {% endif %}
             </div>
         </div>
     </div>
