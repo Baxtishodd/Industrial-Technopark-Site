@@ -591,3 +591,14 @@ h6,
     object-fit: contain;
     margin: 0 auto;
 }
+
+/* News article body: force readable dark text.
+   The customized Bootstrap build maps .text-secondary to green (#34AD54),
+   so any leftover .text-secondary wrapper must not colour the article body. */
+.ck-content,
+.ck-content.text-secondary,
+.ck-content.text-primary,
+.news-body {
+    color: #091E3E !important;
+}
+
