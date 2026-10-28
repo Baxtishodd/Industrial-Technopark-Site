@@ -15,6 +15,7 @@ urlpatterns = [
     path('set-language/', set_language, name='set_language'),
     path('robots.txt', robots_txt, name='robots_txt'),
     path('sitemap.xml', sitemap, {'sitemaps': sitemaps}, name='sitemap'),
+    path('ckeditor5/', include('django_ckeditor_5.urls')),
 ]
 
 urlpatterns += i18n_patterns(

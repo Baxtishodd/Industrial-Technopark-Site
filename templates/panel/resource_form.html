@@ -4,6 +4,8 @@
 {% block page_title %}{{ page_title }}{% endblock %}
 {% block page_subtitle %}Ma'lumotlarni to'ldiring va saqlang{% endblock %}
 
+{% block extra_head %}{{ form.media }}{% endblock %}
+
 {% block panel_content %}
 <section class="panel-block panel-form-block">
     <form method="post" enctype="multipart/form-data" class="panel-form-grid">

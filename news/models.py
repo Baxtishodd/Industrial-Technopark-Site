@@ -1,7 +1,11 @@
-from django.db import models
-from django.utils.translation import get_language
+import re
 import uuid
 from datetime import datetime
+
+from django.db import models
+from django.utils.html import strip_tags
+from django.utils.translation import get_language
+from django_ckeditor_5.fields import CKEditor5Field
 
 
 class NewsCategory(models.TextChoices):
@@ -28,9 +32,9 @@ class News(models.Model):
     title_ru = models.CharField(max_length=255)
     title_en = models.CharField(max_length=255)
 
-    body_uz = models.TextField()
-    body_ru = models.TextField()
-    body_en = models.TextField()
+    body_uz = CKEditor5Field('body_uz', config_name='default')
+    body_ru = CKEditor5Field('body_ru', config_name='default')
+    body_en = CKEditor5Field('body_en', config_name='default')
 
     image = models.ImageField(upload_to=news_upload_path)
 
@@ -62,6 +66,12 @@ class News(models.Model):
         elif lang == 'en':
             return self.body_en
         return self.body_uz
+
+    def get_body_text(self):
+        """CKEditor HTML'dan toza matn (ro'yxat/excerpt uchun)."""
+        raw = self.get_body() or ''
+        spaced = re.sub(r'<[^>]*>', ' ', raw)
+        return ' '.join(strip_tags(spaced).replace('\xa0', ' ').split())
 
 
 # ─── GALLERY ───────────────────────────────────────────────

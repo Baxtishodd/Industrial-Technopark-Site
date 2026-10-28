@@ -1,4 +1,5 @@
 from django import forms
+from django_ckeditor_5.widgets import CKEditor5Widget
 
 from contact.models import ContactSubmission
 from core.models import Leadership, Management, PartnerLogo, SiteContent
@@ -127,10 +128,10 @@ class NewsForm(StyledModelForm):
             'body_en',
         ]
         widgets = {
-            'published_at': forms.DateInput(attrs={'type': 'date'}),
-            'body_uz': forms.Textarea(attrs={'rows': 6}),
-            'body_ru': forms.Textarea(attrs={'rows': 6}),
-            'body_en': forms.Textarea(attrs={'rows': 6}),
+            'published_at': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
+            'body_uz': CKEditor5Widget(config_name='default'),
+            'body_ru': CKEditor5Widget(config_name='default'),
+            'body_en': CKEditor5Widget(config_name='default'),
         }
 
 
