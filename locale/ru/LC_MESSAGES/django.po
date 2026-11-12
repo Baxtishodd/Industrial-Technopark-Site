@@ -2530,6 +2530,115 @@ msgid "Get started with Django"
 msgstr ""
 
 #: .\venv\Lib\site-packages\django\views\templates\default_urlconf.html:235
+# ── core/seo.py : page <meta name="description"> per language ───────────────
+# These strings were never extracted, so ru/uz pages fell back to the English
+# source text in their SERP snippet. Keep in sync with core/seo.py::_page_catalog.
+
+#: .\core\seo.py:553
+msgid ""
+"Reliable electric power supply for industrial production and "
+"infrastructure at Bunyodkor Industrial Technopark."
+msgstr ""
+"Надёжное электроснабжение промышленного производства и "
+"инфраструктуры промышленного технопарка Bunyodkor."
+
+#: .\core\seo.py:560
+msgid ""
+"Continuous industrial site security and a protected environment "
+"for companies operating in Bunyodkor Industrial Technopark."
+msgstr ""
+"Круглосуточная охрана промышленной территории и защищённые "
+"условия для компаний, работающих в промышленном технопарке Bunyodkor."
+
+#: .\core\seo.py:588
+msgid ""
+"Advanced textile dyeing and finishing project with modern "
+"technology and export-oriented production capacity."
+msgstr ""
+"Проект передового крашения и отделки текстиля с применением "
+"современных технологий и экспортно-ориентированными "
+"производственными мощностями."
+
+#: .\core\seo.py:595
+msgid ""
+"Industrial flour production project focused on efficient "
+"processing, food quality, and reliable supply."
+msgstr ""
+"Проект промышленного производства муки, ориентированный на "
+"эффективную переработку, качество пищевой продукции и надёжные поставки."
+
+#: .\core\seo.py:602
+msgid ""
+"Power generation project supporting industrial energy demand "
+"and infrastructure growth in the technopark."
+msgstr ""
+"Проект генерации энергии, обеспечивающий промышленный спрос на "
+"электроэнергию и развитие инфраструктуры технопарка."
+
+#: .\core\seo.py:609
+msgid ""
+"Garment manufacturing project with modern production lines, "
+"quality control, and export-focused operations."
+msgstr ""
+"Проект швейного производства с современными производственными "
+"линиями, контролем качества и экспортной направленностью."
+
+#: .\core\seo.py:616
+msgid ""
+"Industrial oil production project designed for large-scale "
+"processing, quality assurance, and sustainable growth."
+msgstr ""
+"Проект промышленного производства масла, рассчитанный на "
+"крупномасштабную переработку, гарантию качества и устойчивый рост."
+
+#: .\core\seo.py:635
+msgid ""
+"Meet the management team and key contacts of Bunyodkor "
+"Industrial Technopark."
+msgstr ""
+"Познакомьтесь с руководством и ключевыми контактами "
+"промышленного технопарка Bunyodkor."
+
+#: .\core\seo.py:642
+msgid ""
+"Explore the leadership team of Bunyodkor Industrial Technopark "
+"and their contact details."
+msgstr ""
+"Узнайте о руководящей команде промышленного технопарка "
+"Bunyodkor и её контактных данных."
+
+#: .\core\seo.py:649
+msgid ""
+"Latest news, events, press releases, and reports from "
+"Bunyodkor Industrial Technopark."
+msgstr ""
+"Последние новости, события, пресс-релизы и отчёты "
+"промышленного технопарка Bunyodkor."
+
+#: .\core\seo.py:656
+msgid ""
+"Photo gallery featuring projects, events, and industrial "
+"activity at Bunyodkor Industrial Technopark."
+msgstr ""
+"Фотогалерея проектов, событий и производственной деятельности "
+"промышленного технопарка Bunyodkor."
+
+#: .\core\seo.py:663
+msgid ""
+"Official documents, reports, regulations, and downloadable "
+"files from Bunyodkor Industrial Technopark."
+msgstr ""
+"Официальные документы, отчёты, нормативные акты и файлы для "
+"скачивания промышленного технопарка Bunyodkor."
+
+#: .\core\seo.py:670
+msgid ""
+"Information for current and future resident companies of "
+"Bunyodkor Industrial Technopark."
+msgstr ""
+"Информация для действующих и будущих компаний-резидентов "
+"промышленного технопарка Bunyodkor."
+
 msgid "Django Community"
 msgstr ""
 

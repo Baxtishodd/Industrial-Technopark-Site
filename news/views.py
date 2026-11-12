@@ -1,4 +1,5 @@
 from django.shortcuts import render, get_object_or_404
+from django.urls import reverse
 from django.utils.translation import gettext as _
 
 from core.seo import build_article_schema, build_seo
@@ -30,8 +31,14 @@ def news_detail(request, pk):
         description=news.get_body(),
         image=news.image.url if news.image else "",
         og_type="article",
+        page_type="ItemPage",
         published_time=news.published_at,
         modified_time=news.created_at,
+        breadcrumb=[
+            (_("Home"), reverse("home")),
+            (_("News"), reverse("news_list")),
+            (news.get_title(), None),
+        ],
         structured_data=[
             build_article_schema(
                 request,
@@ -67,6 +74,12 @@ def gallery_detail(request, pk):
             "title": album.get_title(),
         },
         image=album.cover.url if album.cover else "",
+        page_type="ItemPage",
+        breadcrumb=[
+            (_("Home"), reverse("home")),
+            (_("Gallery"), reverse("gallery_list")),
+            (album.get_title(), None),
+        ],
     )
     return render(request, 'news/gallery_detail.html', {
         'album': album,

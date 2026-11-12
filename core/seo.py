@@ -65,7 +65,85 @@ def build_alternate_urls(request):
     return urls
 
 
-def _organization_schema(site_name, site_url, logo_url, site_content):
+def _site_id(site_url, fragment):
+    """Stable JSON-LD node identifier so schemas can reference each other."""
+    return f"{site_url.rstrip('/')}/#{fragment}"
+
+
+def _languages():
+    return [code for code, _ in settings.LANGUAGES]
+
+
+# Google Maps embed URLs carry the map centre inside the `pb` parameter as
+#   ...!2d<longitude>!3d<latitude>...
+# The coordinates are read from the CMS-managed map setting instead of being
+# hard-coded a second time, so the structured data cannot drift from what the
+# Location page actually displays. If that setting is ever replaced with a URL
+# without coordinates, `geo` is omitted rather than guessed.
+_MAP_LATITUDE_RE = re.compile(r"!3d(-?\d+(?:\.\d+)?)")
+_MAP_LONGITUDE_RE = re.compile(r"!2d(-?\d+(?:\.\d+)?)")
+
+
+def _geo_coordinates(site_content):
+    map_url = site_content.get("global_map_embed_url") or ""
+    if not map_url:
+        return None
+    latitude = _MAP_LATITUDE_RE.search(map_url)
+    longitude = _MAP_LONGITUDE_RE.search(map_url)
+    if not (latitude and longitude):
+        return None
+    return {
+        "@type": "GeoCoordinates",
+        "latitude": float(latitude.group(1)),
+        "longitude": float(longitude.group(1)),
+    }
+
+
+def _place_schema(site_name, site_url, site_content):
+    """The physical technopark site, so AI agents can resolve it as an entity.
+
+    Only values that are verifiable from the CMS are emitted: name, postal
+    address, telephone and the coordinates embedded in the configured map.
+    No opening hours, ratings, price range or other unverified claims are
+    added, and no invented schema.org type is used - `Place` is the most
+    specific valid type available here.
+    """
+    data = {
+        "@type": "Place",
+        "@id": _site_id(site_url, "place"),
+        "name": site_name,
+        "url": site_url,
+        "containedInPlace": {
+            "@type": "Country",
+            "name": "Uzbekistan",
+        },
+    }
+
+    geo = _geo_coordinates(site_content)
+    if geo:
+        data["geo"] = geo
+        # Derived from the verified coordinates, so it can never point
+        # somewhere the site does not claim to be.
+        data["hasMap"] = (
+            f"https://www.google.com/maps?q={geo['latitude']},{geo['longitude']}"
+        )
+
+    address = site_content.get("global_address")
+    if address:
+        data["address"] = {
+            "@type": "PostalAddress",
+            "streetAddress": _clean_text(address),
+            "addressCountry": "UZ",
+        }
+
+    phone = site_content.get("global_phone")
+    if phone:
+        data["telephone"] = phone
+
+    return data
+
+
+def _organization_schema(site_name, site_url, logo_url, site_content, place_id=None):
     same_as = [
         site_content.get("global_telegram_url"),
         site_content.get("global_facebook_url"),
@@ -76,12 +154,28 @@ def _organization_schema(site_name, site_url, logo_url, site_content):
     same_as = [url for url in same_as if url and url != "#"]
 
     data = {
-        "@context": "https://schema.org",
         "@type": "Organization",
+        "@id": _site_id(site_url, "organization"),
         "name": site_name,
         "url": site_url,
-        "logo": logo_url,
+        "logo": {
+            "@type": "ImageObject",
+            "url": logo_url,
+        },
+        "knowsLanguage": _languages(),
+        "areaServed": {
+            "@type": "Country",
+            "name": "Uzbekistan",
+        },
     }
+
+    description = _truncate_description(
+        site_content.get("home_about_description")
+        or site_content.get("home_contact_description"),
+        400,
+    )
+    if description:
+        data["description"] = description
 
     if same_as:
         data["sameAs"] = same_as
@@ -95,6 +189,7 @@ def _organization_schema(site_name, site_url, logo_url, site_content):
             "@type": "ContactPoint",
             "contactType": "customer support",
             "areaServed": "UZ",
+            "availableLanguage": _languages(),
         }
         if phone:
             contact_point["telephone"] = phone
@@ -105,41 +200,159 @@ def _organization_schema(site_name, site_url, logo_url, site_content):
     if address:
         data["address"] = {
             "@type": "PostalAddress",
-            "streetAddress": address,
+            "streetAddress": _clean_text(address),
             "addressCountry": "UZ",
         }
+
+    if place_id:
+        data["location"] = {"@id": place_id}
 
     return data
 
 
-def build_article_schema(request, *, headline, description, image, published_at, modified_at=None):
-    site_content = get_site_content_map(request)
-    site_name = site_content.get("global_site_name") or DEFAULT_SITE_NAME
-    site_url = request.build_absolute_uri("/")
-    logo_url = _absolute_url(request, static("img/logo.jpg"))
-
+def _website_schema(site_name, site_url, site_content, organization_id):
     data = {
-        "@context": "https://schema.org",
-        "@type": "NewsArticle",
-        "headline": _clean_text(headline),
-        "description": _truncate_description(description),
-        "mainEntityOfPage": request.build_absolute_uri(request.path),
-        "publisher": {
-            "@type": "Organization",
-            "name": site_name,
-            "logo": {
-                "@type": "ImageObject",
-                "url": logo_url,
-            },
+        "@type": "WebSite",
+        "@id": _site_id(site_url, "website"),
+        "url": site_url,
+        "name": site_name,
+        "inLanguage": _languages(),
+        "publisher": {"@id": organization_id},
+    }
+
+    description = _truncate_description(
+        site_content.get("home_about_description")
+        or site_content.get("home_contact_description"),
+        400,
+    )
+    if description:
+        data["description"] = description
+
+    return data
+
+
+def _breadcrumb_schema(request, breadcrumb, website_id):
+    """breadcrumb: list of (name, url_or_None). Last item URL is optional."""
+    if not breadcrumb:
+        return None
+
+    elements = []
+    for position, (name, url) in enumerate(breadcrumb, start=1):
+        element = {
+            "@type": "ListItem",
+            "position": position,
+            "name": _clean_text(name),
+        }
+        if url:
+            element["item"] = _absolute_url(request, url)
+        elements.append(element)
+
+    return {
+        "@type": "BreadcrumbList",
+        "@id": f"{_absolute_url(request, request.path)}#breadcrumb",
+        "itemListElement": elements,
+        "isPartOf": {"@id": website_id},
+    }
+
+
+def _webpage_schema(
+    request,
+    *,
+    title,
+    description,
+    image_url,
+    page_type="WebPage",
+    website_id,
+    organization_id,
+    about_id=None,
+    breadcrumb_id=None,
+    published_time=None,
+    modified_time=None,
+    language=None,
+):
+    page_url = _absolute_url(request, request.path)
+    data = {
+        "@type": page_type,
+        "@id": f"{page_url}#webpage",
+        "url": page_url,
+        "name": _clean_text(title),
+        "isPartOf": {"@id": website_id},
+        "about": {"@id": about_id or organization_id},
+        "inLanguage": language or (get_language() or settings.LANGUAGE_CODE).split("-")[0],
+        "primaryImageOfPage": {
+            "@type": "ImageObject",
+            "url": image_url,
         },
-        "author": {
-            "@type": "Organization",
-            "name": site_name,
+        "speakable": {
+            "@type": "SpeakableSpecification",
+            "cssSelector": ["h1"],
         },
     }
 
+    description = _truncate_description(description, 300)
+    if description:
+        data["description"] = description
+
+    if breadcrumb_id:
+        data["breadcrumb"] = {"@id": breadcrumb_id}
+
+    if published_time:
+        data["datePublished"] = published_time.isoformat()
+    if modified_time:
+        data["dateModified"] = modified_time.isoformat()
+
+    return data
+
+
+def _item_list_schema(request, items, name, website_id):
+    """items: list of (title, url). Helps AI agents enumerate a collection."""
+    elements = []
+    for position, (title, url) in enumerate(items, start=1):
+        elements.append(
+            {
+                "@type": "ListItem",
+                "position": position,
+                "name": _clean_text(title),
+                "url": _absolute_url(request, url),
+            }
+        )
+
+    if not elements:
+        return None
+
+    return {
+        "@type": "ItemList",
+        "@id": f"{_absolute_url(request, request.path)}#itemlist",
+        "name": _clean_text(name),
+        "numberOfItems": len(elements),
+        "itemListElement": elements,
+        "isPartOf": {"@id": website_id},
+    }
+
+
+def build_article_schema(request, *, headline, description, image, published_at, modified_at=None):
+    site_url = request.build_absolute_uri("/")
+
+    page_url = _absolute_url(request, request.path)
+    organization_id = _site_id(site_url, "organization")
+
+    data = {
+        "@type": "NewsArticle",
+        "@id": f"{page_url}#article",
+        "headline": _truncate_description(headline, 110),
+        "description": _truncate_description(description, 300),
+        "mainEntityOfPage": {"@id": f"{page_url}#webpage"},
+        "isPartOf": {"@id": _site_id(site_url, "website")},
+        "publisher": {"@id": organization_id},
+        "author": {"@id": organization_id},
+        "inLanguage": (get_language() or settings.LANGUAGE_CODE).split("-")[0],
+    }
+
     if image:
-        data["image"] = [_absolute_url(request, image)]
+        data["image"] = {
+            "@type": "ImageObject",
+            "url": _absolute_url(request, image),
+        }
     if published_at:
         data["datePublished"] = published_at.isoformat()
     if modified_at:
@@ -161,6 +374,10 @@ def build_seo(
     structured_data=None,
     published_time=None,
     modified_time=None,
+    page_type="WebPage",
+    breadcrumb=None,
+    item_list=None,
+    about="organization",
 ):
     site_content = get_site_content_map(request)
     site_name = site_content.get("global_site_name") or DEFAULT_SITE_NAME
@@ -177,17 +394,61 @@ def build_seo(
     image_url = _absolute_url(request, image or static("img/logo.jpg"))
     alternate_urls = build_alternate_urls(request)
     current_language = (get_language() or settings.LANGUAGE_CODE).split("-")[0]
+    site_url = request.build_absolute_uri("/")
+    organization_id = _site_id(site_url, "organization")
+    website_id = _site_id(site_url, "website")
+    place_id = _site_id(site_url, "place")
 
-    schemas = [
-        _organization_schema(
-            site_name=site_name,
-            site_url=request.build_absolute_uri("/"),
-            logo_url=_absolute_url(request, static("img/logo.jpg")),
-            site_content=site_content,
+    place = _place_schema(site_name, site_url, site_content)
+    organization = _organization_schema(
+        site_name=site_name,
+        site_url=site_url,
+        logo_url=_absolute_url(request, static("img/logo.jpg")),
+        site_content=site_content,
+        place_id=place_id,
+    )
+    website = _website_schema(site_name, site_url, site_content, organization_id)
+
+    breadcrumb_node = _breadcrumb_schema(request, breadcrumb, website_id)
+    webpage = _webpage_schema(
+        request,
+        title=full_title,
+        description=description or default_description,
+        image_url=image_url,
+        page_type=page_type,
+        website_id=website_id,
+        organization_id=organization_id,
+        about_id=place_id if about == "place" else None,
+        breadcrumb_id=breadcrumb_node["@id"] if breadcrumb_node else None,
+        published_time=published_time,
+        modified_time=modified_time,
+        language=current_language,
+    )
+
+    graph = [organization, website, place, webpage]
+    if breadcrumb_node:
+        graph.append(breadcrumb_node)
+
+    if item_list:
+        item_list_node = _item_list_schema(
+            request,
+            item_list.get("items") or [],
+            item_list.get("name") or page_title,
+            website_id,
         )
-    ]
+        if item_list_node:
+            graph.append(item_list_node)
+            webpage["mainEntity"] = {"@id": item_list_node["@id"]}
+
     if structured_data:
-        schemas.extend(structured_data)
+        graph.extend(structured_data)
+
+    # A single JSON-LD graph is easier for AI agents to resolve than several
+    # disconnected <script> blocks, and lets nodes reference each other by @id.
+    for node in graph:
+        node.pop("@context", None)
+
+    payload = {"@context": "https://schema.org", "@graph": graph}
 
     return {
         "title": full_title,
@@ -198,20 +459,97 @@ def build_seo(
         "image": image_url,
         "og_type": og_type,
         "locale": LOCALE_MAP.get(current_language, "en_US"),
+        # Open Graph needs the other available locales spelled out, otherwise
+        # scrapers cannot tell that /uz/ and /en/ are the same page in another
+        # language. Order follows settings.LANGUAGES for stable output.
+        "alternate_locales": [
+            LOCALE_MAP[code]
+            for code in _languages()
+            if code != current_language and code in LOCALE_MAP
+        ],
         "alternate_urls": alternate_urls,
         "x_default_url": alternate_urls.get(settings.LANGUAGE_CODE.split("-")[0], request.build_absolute_uri(request.path)),
         "site_name": site_name,
         "published_time": published_time.isoformat() if published_time else "",
         "modified_time": modified_time.isoformat() if modified_time else "",
-        "structured_data": [json.dumps(item, ensure_ascii=False) for item in schemas if item],
+        "structured_data": [json.dumps(payload, ensure_ascii=False)],
     }
 
 
-def build_default_seo(request):
-    route_name = getattr(getattr(request, "resolver_match", None), "url_name", "")
-    site_content = get_site_content_map(request)
+PAGE_TYPES = {
+    "news_list": "CollectionPage",
+    "gallery_list": "CollectionPage",
+    "document_list": "CollectionPage",
+    "rezidents_list": "CollectionPage",
+    "feedback": "ContactPage",
+    "location": "ContactPage",
+    "management": "AboutPage",
+    "leadership": "AboutPage",
+}
 
-    page_map = {
+COLLECTION_ROUTES = {"news_list", "gallery_list", "document_list"}
+
+# Pages whose subject is the physical site rather than the organisation.
+PLACE_ABOUT_ROUTES = {"location"}
+
+# Used by the llms.txt / llms-full.txt views to group links for AI agents.
+PAGE_SECTIONS = (
+    ("Overview", ("home",)),
+    (
+        "Utility services",
+        ("electric_power", "hot_water", "steam_supply", "gas_supply", "security"),
+    ),
+    (
+        "Investment projects",
+        (
+            "dyeing_finishing",
+            "flour_production",
+            "power_generation",
+            "garment_manufacturing",
+            "oil_production",
+        ),
+    ),
+    (
+        "Company and contact",
+        ("management", "leadership", "location", "feedback", "rezidents_list"),
+    ),
+    ("News and media", ("news_list", "gallery_list", "document_list")),
+)
+
+
+def _default_breadcrumb(route_name, page_title):
+    if route_name in ("", "home") or not page_title:
+        return None
+    return [(_("Home"), reverse("home")), (page_title, None)]
+
+
+def _collection_items(route_name):
+    """Shallow list of collection entries so AI agents can enumerate a section."""
+    if route_name == "news_list":
+        from news.models import News
+
+        return [(item.get_title(), reverse("news_detail", args=[item.pk])) for item in News.objects.all()[:50]]
+
+    if route_name == "gallery_list":
+        from news.models import Album
+
+        return [(item.get_title(), reverse("gallery_detail", args=[item.pk])) for item in Album.objects.all()[:50]]
+
+    if route_name == "document_list":
+        from news.models import Document
+
+        return [(item.get_title(), reverse("document_list")) for item in Document.objects.all()[:50]]
+
+    return []
+
+
+def _page_catalog(site_content):
+    """Single source of truth for page titles and descriptions.
+
+    Reused by build_default_seo() and by the llms.txt views, so the
+    machine-readable files can never drift from the on-page metadata.
+    """
+    return {
         "home": {
             "title": site_content.get("home_hero_title") or site_content.get("global_site_name"),
             "description": site_content.get("home_about_description") or site_content.get("home_contact_description"),
@@ -343,12 +681,33 @@ def build_default_seo(request):
         },
     }
 
+
+def build_default_seo(request):
+    route_name = getattr(getattr(request, "resolver_match", None), "url_name", "")
+    site_content = get_site_content_map(request)
+    page_map = _page_catalog(site_content)
+
     page_data = page_map.get(route_name, {})
     seo_kwargs = {
         "title": page_data.get("title"),
         "description": page_data.get("description"),
         "image": page_data.get("image"),
+        "page_type": PAGE_TYPES.get(route_name, "WebPage"),
+        "breadcrumb": _default_breadcrumb(route_name, page_data.get("title")),
     }
+
+    # The Location page describes the physical site itself, so its WebPage is
+    # about the Place node instead of the Organization.
+    if route_name in PLACE_ABOUT_ROUTES:
+        seo_kwargs["about"] = "place"
+
+    if route_name in COLLECTION_ROUTES:
+        items = _collection_items(route_name)
+        if items:
+            seo_kwargs["item_list"] = {
+                "name": page_data.get("title"),
+                "items": items,
+            }
 
     if route_name == "news_list" and request.GET.get("category"):
         seo_kwargs["robots"] = ROBOTS_NOINDEX_FOLLOW

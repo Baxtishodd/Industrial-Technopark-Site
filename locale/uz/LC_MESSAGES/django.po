@@ -2498,6 +2498,114 @@ msgid "Get started with Django"
 msgstr ""
 
 #: .\venv\Lib\site-packages\django\views\templates\default_urlconf.html:235
+# ── core/seo.py : page <meta name="description"> per language ───────────────
+# These strings were never extracted, so ru/uz pages fell back to the English
+# source text in their SERP snippet. Keep in sync with core/seo.py::_page_catalog.
+
+#: .\core\seo.py:553
+msgid ""
+"Reliable electric power supply for industrial production and "
+"infrastructure at Bunyodkor Industrial Technopark."
+msgstr ""
+"Bunyodkor sanoat texnoparkida sanoat ishlab chiqarishi va "
+"infratuzilmasi uchun ishonchli elektr ta'minoti."
+
+#: .\core\seo.py:560
+msgid ""
+"Continuous industrial site security and a protected environment "
+"for companies operating in Bunyodkor Industrial Technopark."
+msgstr ""
+"Bunyodkor sanoat texnoparkida faoliyat yurituvchi kompaniyalar uchun "
+"sanoat hududining uzluksiz qo'riqlanishi va himoyalangan muhit."
+
+#: .\core\seo.py:588
+msgid ""
+"Advanced textile dyeing and finishing project with modern "
+"technology and export-oriented production capacity."
+msgstr ""
+"Zamonaviy texnologiyalar va eksportga yo'naltirilgan ishlab chiqarish "
+"quvvatlariga ega ilg'or to'qimachilikni bo'yash va pardozlash loyihasi."
+
+#: .\core\seo.py:595
+msgid ""
+"Industrial flour production project focused on efficient "
+"processing, food quality, and reliable supply."
+msgstr ""
+"Samarali qayta ishlash, oziq-ovqat sifati va ishonchli ta'minotga "
+"qaratilgan sanoat un ishlab chiqarish loyihasi."
+
+#: .\core\seo.py:602
+msgid ""
+"Power generation project supporting industrial energy demand "
+"and infrastructure growth in the technopark."
+msgstr ""
+"Texnoparkning sanoat energiya talabi va infratuzilma rivojlanishini "
+"qo'llab-quvvatlovchi energiya ishlab chiqarish loyihasi."
+
+#: .\core\seo.py:609
+msgid ""
+"Garment manufacturing project with modern production lines, "
+"quality control, and export-focused operations."
+msgstr ""
+"Zamonaviy ishlab chiqarish liniyalari, sifat nazorati va eksportga "
+"yo'naltirilgan faoliyatga ega tikuvchilik ishlab chiqarish loyihasi."
+
+#: .\core\seo.py:616
+msgid ""
+"Industrial oil production project designed for large-scale "
+"processing, quality assurance, and sustainable growth."
+msgstr ""
+"Keng ko'lamli qayta ishlash, sifat kafolati va barqaror o'sishga "
+"mo'ljallangan sanoat moyi ishlab chiqarish loyihasi."
+
+#: .\core\seo.py:635
+msgid ""
+"Meet the management team and key contacts of Bunyodkor "
+"Industrial Technopark."
+msgstr ""
+"Bunyodkor sanoat texnoparkining boshqaruv jamoasi va asosiy "
+"kontaktlari bilan tanishing."
+
+#: .\core\seo.py:642
+msgid ""
+"Explore the leadership team of Bunyodkor Industrial Technopark "
+"and their contact details."
+msgstr ""
+"Bunyodkor sanoat texnoparkining rahbariyat jamoasi va ularning "
+"kontakt ma'lumotlari bilan tanishing."
+
+#: .\core\seo.py:649
+msgid ""
+"Latest news, events, press releases, and reports from "
+"Bunyodkor Industrial Technopark."
+msgstr ""
+"Bunyodkor sanoat texnoparkining so'nggi yangiliklari, tadbirlari, "
+"press-relizlari va hisobotlari."
+
+#: .\core\seo.py:656
+msgid ""
+"Photo gallery featuring projects, events, and industrial "
+"activity at Bunyodkor Industrial Technopark."
+msgstr ""
+"Bunyodkor sanoat texnoparkining loyihalari, tadbirlari va sanoat "
+"faoliyatini aks ettiruvchi fotogalereya."
+
+#: .\core\seo.py:663
+msgid ""
+"Official documents, reports, regulations, and downloadable "
+"files from Bunyodkor Industrial Technopark."
+msgstr ""
+"Bunyodkor sanoat texnoparkining rasmiy hujjatlari, hisobotlari, "
+"me'yoriy hujjatlari va yuklab olinadigan fayllari."
+
+#: .\core\seo.py:670
+msgid ""
+"Information for current and future resident companies of "
+"Bunyodkor Industrial Technopark."
+msgstr ""
+"Bunyodkor sanoat texnoparkining amaldagi va bo'lajak rezident "
+"kompaniyalari uchun ma'lumotlar."
+
 msgid "Django Community"
 msgstr ""
 

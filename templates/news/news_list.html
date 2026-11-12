@@ -39,7 +39,7 @@
                 <!-- Image -->
                 <a href="{% url 'news_detail' item.pk %}">
                     {% if item.image %}
-                    <img src="{{ item.image.url }}" class="img-fluid w-100"
+                    <img src="{{ item.image.url }}" class="img-fluid w-100" alt="{{ item.get_title }}" loading="lazy"
                          style="height:220px; object-fit:cover;">
                     {% endif %}
                 </a>
@@ -61,11 +61,11 @@
                     </div>
 
                     <!-- Title -->
-                    <h5 class="fw-bold text-dark mb-3">
+                    <h2 class="h5 fw-bold text-dark mb-3">
                         <a href="{% url 'news_detail' item.pk %}" class="text-decoration-none text-dark">
                             {{ item.get_title }}
                         </a>
-                    </h5>
+                    </h2>
 
                     <!-- Excerpt -->
                     <p class="text-muted small flex-grow-1">

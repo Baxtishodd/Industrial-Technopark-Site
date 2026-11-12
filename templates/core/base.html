@@ -1,7 +1,7 @@
 {% load static %}
 {% load i18n %}
 <!DOCTYPE html>
-<html lang="{{ LANGUAGE_CODE|default:'ru' }}">
+<html lang="{{ LANGUAGE_CODE|default:'ru' }}" dir="ltr">
 
 <head>
     <meta charset="utf-8">
@@ -10,7 +10,11 @@
     <meta name="description" content="{% if seo %}{{ seo.description }}{% else %}{{ default_seo.description }}{% endif %}">
     <meta name="keywords" content="{% if seo %}{{ seo.keywords }}{% else %}{{ default_seo.keywords }}{% endif %}">
     <meta name="robots" content="{% if seo %}{{ seo.robots }}{% else %}{{ default_seo.robots }}{% endif %}">
+    <meta name="theme-color" content="#091E3E">
     <link rel="canonical" href="{% if seo %}{{ seo.canonical_url }}{% else %}{{ default_seo.canonical_url }}{% endif %}">
+    <!-- Machine-readable index for AI assistants and autonomous agents -->
+    <link rel="alternate" type="text/plain" href="{% url 'llms_txt' %}" title="llms.txt">
+    <link rel="alternate" type="application/xml" href="{% url 'sitemap' %}" title="Sitemap">
 
     {% with seo_data=seo|default:default_seo %}
     {% for lang_code, lang_url in seo_data.alternate_urls.items %}
@@ -24,6 +28,9 @@
     <meta property="og:url" content="{{ seo_data.canonical_url }}">
     <meta property="og:site_name" content="{{ seo_data.site_name }}">
     <meta property="og:locale" content="{{ seo_data.locale }}">
+    {% for alt_locale in seo_data.alternate_locales %}
+    <meta property="og:locale:alternate" content="{{ alt_locale }}">
+    {% endfor %}
     <meta property="og:image" content="{{ seo_data.image }}">
     <meta property="og:image:alt" content="{{ seo_data.site_name }}">
 
@@ -80,16 +87,25 @@
 
 <body>
 
+<a class="visually-hidden-focusable position-absolute top-0 start-0 m-2 p-2 bg-primary text-white rounded" href="#main-content">{% trans "Skip to main content" %}</a>
+
 <!--Navbar start-->
+<header class="site-header">
 {% include 'core/navbar.html' %}
+</header>
 <!--Navbar end-->
 
 
 
+<main id="main-content">
 {% block content %}
 {% endblock %}
 
+</main>
+
+<footer class="site-footer">
 {% include 'core/footer.html' %}
+</footer>
 
 <!-- Back to Top -->
 <a href="#" class="btn btn-lg btn-primary btn-lg-square rounded back-to-top"><i class="bi bi-arrow-up"></i></a>

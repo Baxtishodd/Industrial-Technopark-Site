@@ -22,7 +22,7 @@
 
                 <!-- Image -->
                 {% if news.image %}
-                <img src="{{ news.image.url }}" class="img-fluid w-100"
+                <img src="{{ news.image.url }}" class="img-fluid w-100" alt="{{ news.get_title }}"
                      style="max-height:450px; object-fit:cover;">
                 {% endif %}
 
@@ -41,8 +41,9 @@
                         </small>
                     </div>
 
-                    <!-- Title -->
-                    <h2 class="fw-bold text-primary mb-4">{{ news.get_title }}</h2>
+                    <!-- Title (page title is already the h1 above; kept as a visual
+                         element so screen readers and agents do not get a duplicate heading) -->
+                    <div class="h2 fw-bold text-primary mb-4">{{ news.get_title }}</div>
 
                     <!-- Body -->
                     <div class="ck-content text-dark" style="line-height:1.8; font-size:16px; color:#091E3E;">
