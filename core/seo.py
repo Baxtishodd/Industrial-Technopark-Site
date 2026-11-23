@@ -8,7 +8,8 @@ from django.utils.html import strip_tags
 from django.utils.text import Truncator
 from django.utils.translation import get_language, gettext as _
 
-from .site_content import get_site_content_map
+from .site_content import get_site_content_map, get_site_settings
+from .models import PageSEO
 
 
 DEFAULT_SITE_NAME = "Bunyodkor Industrial Technopark"
@@ -380,6 +381,7 @@ def build_seo(
     about="organization",
 ):
     site_content = get_site_content_map(request)
+    site_settings = get_site_settings(request)
     site_name = site_content.get("global_site_name") or DEFAULT_SITE_NAME
     default_description = (
         site_content.get("home_about_description")
@@ -391,7 +393,17 @@ def build_seo(
     page_title = _clean_text(title) or site_name
     full_title = page_title if page_title == site_name else f"{page_title} | {site_name}"
     meta_description = _truncate_description(description or default_description)
-    image_url = _absolute_url(request, image or static("img/logo.jpg"))
+    default_image = (
+        site_settings.default_social_image.url
+        if site_settings and site_settings.default_social_image
+        else static("img/logo.jpg")
+    )
+    logo_image = (
+        site_settings.logo.url
+        if site_settings and site_settings.logo
+        else static("img/logo.jpg")
+    )
+    image_url = _absolute_url(request, image or default_image)
     alternate_urls = build_alternate_urls(request)
     current_language = (get_language() or settings.LANGUAGE_CODE).split("-")[0]
     site_url = request.build_absolute_uri("/")
@@ -403,7 +415,7 @@ def build_seo(
     organization = _organization_schema(
         site_name=site_name,
         site_url=site_url,
-        logo_url=_absolute_url(request, static("img/logo.jpg")),
+        logo_url=_absolute_url(request, logo_image),
         site_content=site_content,
         place_id=place_id,
     )
@@ -528,7 +540,7 @@ def _collection_items(route_name):
     if route_name == "news_list":
         from news.models import News
 
-        return [(item.get_title(), reverse("news_detail", args=[item.pk])) for item in News.objects.all()[:50]]
+        return [(item.get_title(), item.get_absolute_url()) for item in News.objects.all()[:50]]
 
     if route_name == "gallery_list":
         from news.models import Album
@@ -688,13 +700,16 @@ def build_default_seo(request):
     page_map = _page_catalog(site_content)
 
     page_data = page_map.get(route_name, {})
+    page_seo = PageSEO.objects.filter(route_name=route_name).first() if route_name else None
     seo_kwargs = {
-        "title": page_data.get("title"),
-        "description": page_data.get("description"),
-        "image": page_data.get("image"),
+        "title": page_seo.get_title() if page_seo and page_seo.get_title() else page_data.get("title"),
+        "description": page_seo.get_description() if page_seo and page_seo.get_description() else page_data.get("description"),
+        "image": page_seo.image.url if page_seo and page_seo.image else page_data.get("image"),
         "page_type": PAGE_TYPES.get(route_name, "WebPage"),
         "breadcrumb": _default_breadcrumb(route_name, page_data.get("title")),
     }
+    if page_seo and not page_seo.is_indexed:
+        seo_kwargs["robots"] = ROBOTS_NOINDEX_FOLLOW
 
     # The Location page describes the physical site itself, so its WebPage is
     # about the Place node instead of the Organization.

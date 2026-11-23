@@ -12,4 +12,5 @@ urlpatterns = [
 
     # Documents
     path('documents/', views.document_list, name='document_list'),
+    path('<str:slug>/', views.news_detail_slug, name='news_detail_slug'),
 ]

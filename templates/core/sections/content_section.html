@@ -1,0 +1,65 @@
+{% load static %}
+<section class="content-section content-section-{{ section.section_type }} {% if section.background == 'light' %}bg-light{% elif section.background == 'primary' %}bg-primary text-white{% endif %} py-5">
+    <div class="container py-4">
+        {% if section.section_type != 'image_text' and section.get_badge or section.section_type != 'image_text' and section.get_title or section.section_type != 'image_text' and section.get_description %}
+            <div class="section-title text-center position-relative pb-3 mb-5 mx-auto">
+                {% if section.get_badge %}<h5 class="fw-bold {% if section.background == 'primary' %}text-white{% else %}text-primary{% endif %} text-uppercase">{{ section.get_badge }}</h5>{% endif %}
+                {% if section.get_title %}<h2 class="h1 mb-3">{{ section.get_title }}</h2>{% endif %}
+                {% if section.get_description %}<p class="mb-0">{{ section.get_description }}</p>{% endif %}
+            </div>
+        {% endif %}
+
+        {% if section.section_type == 'image_text' %}
+            <div class="row align-items-center g-4">
+                <div class="col-md-6 {% if section.image_position == 'left' %}order-md-2{% endif %}">
+                    {% if section.get_badge %}<h5>{{ section.get_badge }}</h5>{% endif %}
+                    <h2>{{ section.get_title }}</h2>{{ section.get_description|linebreaks }}
+                </div>
+                <div class="col-md-6 {% if section.image_position == 'left' %}order-md-1{% endif %}">{% if section.image %}<img class="img-fluid rounded" src="{{ section.image.url }}" alt="{{ section.get_title }}">{% endif %}</div>
+            </div>
+        {% elif section.section_type == 'text' %}
+        {% elif section.section_type == 'cta' %}
+            {% if section.button_url and section.get_button_label %}<div class="text-center"><a class="btn btn-primary px-5 py-3" href="{{ section.button_url }}">{{ section.get_button_label }}</a></div>{% endif %}
+        {% elif section.section_type == 'gallery' %}
+            <div class="row g-4 justify-content-center">{% for item in section.visible_blocks %}{% if item.image %}<div class="col-md-6 {% if section.columns == 4 %}col-lg-3{% elif section.columns == 3 %}col-lg-4{% endif %}"><img class="img-fluid rounded" src="{{ item.image.url }}" alt="{{ item.get_title }}"></div>{% endif %}{% endfor %}</div>
+        {% elif section.section_type == 'list' %}
+            <div class="row g-3 justify-content-center">
+                {% for item in section.visible_blocks %}
+                    <div class="col-md-6"><h5 class="mb-0"><i class="{{ item.icon|default:'fa fa-check-circle' }} {% if section.background == 'primary' %}text-white{% else %}text-primary{% endif %} me-2"></i>{{ item.get_title }}</h5></div>
+                {% endfor %}
+            </div>
+        {% elif section.section_type == 'metrics' %}
+            <div class="row g-4 text-center justify-content-center">
+                {% for item in section.visible_blocks %}
+                    <div class="{% if section.columns == 2 %}col-md-6{% elif section.columns == 4 %}col-lg-3 col-md-6{% else %}col-lg-4 col-md-6{% endif %}">
+                        <div class="display-5 fw-bold {% if section.background == 'primary' %}text-white{% else %}text-primary{% endif %}">{{ item.value }}</div>
+                        <p class="mb-0">{{ item.get_title }}</p>
+                    </div>
+                {% endfor %}
+            </div>
+        {% elif section.section_type == 'logos' %}
+            <div class="row g-4 align-items-center justify-content-center">
+                {% for item in section.visible_blocks %}
+                    <div class="col-6 col-md-3 col-lg-2 text-center">
+                        {% if item.image %}<img class="img-fluid content-section-logo" src="{{ item.image.url }}" alt="{{ item.get_title }}">
+                        {% elif item.legacy_image %}<img class="img-fluid content-section-logo" src="{% static item.legacy_image %}" alt="{{ item.get_title }}">{% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="row g-4 justify-content-center {% if section.section_type == 'steps' %}text-center{% endif %}">
+                {% for item in section.visible_blocks %}
+                    <div class="{% if section.columns == 2 %}col-md-6{% elif section.columns == 4 %}col-lg-3 col-md-6{% else %}col-lg-4 col-md-6{% endif %}">
+                        <article class="content-section-card {% if section.background == 'light' or section.background == 'primary' %}bg-white text-dark{% else %}bg-light{% endif %} rounded p-4 h-100">
+                            {% if section.section_type == 'steps' %}<span class="content-step-number">{{ forloop.counter|stringformat:'02d' }}</span>{% endif %}
+                            {% if item.icon %}<div class="service-icon {% if section.section_type == 'steps' %}mx-auto{% endif %}"><i class="{{ item.icon }} text-white"></i></div>{% endif %}
+                            {% if item.image %}<img src="{{ item.image.url }}" class="img-fluid rounded mb-3" alt="{{ item.get_title }}">{% endif %}
+                            <h4 class="mb-3">{{ item.get_title }}</h4>
+                            {% if item.get_description %}<p class="mb-0">{{ item.get_description }}</p>{% endif %}
+                        </article>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+</section>

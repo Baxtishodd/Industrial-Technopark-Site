@@ -37,12 +37,9 @@
                             <h3 class="text-light mb-0">{{ site_content.footer_quick_links_title }}</h3>
                         </div>
                         <div class="link-animated d-flex flex-column justify-content-start">
-                            <a class="text-light mb-2" href="{% url 'home' %}"><i class="bi bi-arrow-right text-primary me-2"></i>{% trans "Home" %}</a>
-                            <a class="text-light mb-2" href="{% url 'home' %}#about"><i class="bi bi-arrow-right text-primary me-2"></i>{% trans "About Technopark" %}</a>
-                            <a class="text-light mb-2" href="#"><i class="bi bi-arrow-right text-primary me-2"></i>{% trans "Infrastructure" %}</a>
-                            <a class="text-light mb-2" href="#"><i class="bi bi-arrow-right text-primary me-2"></i>{% trans "Projects" %}</a>
-                            <a class="text-light mb-2" href="#"><i class="bi bi-arrow-right text-primary me-2"></i>{% trans "Residents" %}</a>
-                            <a class="text-light" href="#"><i class="bi bi-arrow-right text-primary me-2"></i>{% trans "Vacancies" %}</a>
+                            {% for item in footer_menu %}
+                                <a class="text-light mb-2" href="{{ item.get_url }}"{% if item.open_new_tab %} target="_blank" rel="noopener noreferrer"{% endif %}><i class="bi bi-arrow-right text-primary me-2"></i>{{ item.get_label }}</a>
+                            {% endfor %}
                         </div>
                     </div>
                 </div>

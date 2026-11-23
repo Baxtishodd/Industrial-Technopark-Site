@@ -1,0 +1,54 @@
+{% extends 'core/base.html' %}
+{% load static i18n %}
+
+{% block content %}
+<div class="container-fluid position-relative p-0">
+    <div class="container-fluid bg-primary py-5 {{ page.header_class }}" style="margin-bottom: 90px;">
+        <div class="row py-5">
+            <div class="col-12 pt-lg-5 mt-lg-5 text-center">
+                <h1 class="display-4 text-white animated zoomIn">{{ page.get_header_title }}</h1>
+                {% if page.get_header_subtitle %}<p class="text-white">{{ page.get_header_subtitle }}</p>{% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container-fluid py-5 wow fadeInUp" data-wow-delay="0.1s">
+    <div class="container py-5">
+        <div class="row g-5 align-items-center">
+            <div class="{% if page.image or page.legacy_image %}col-lg-7{% else %}col-lg-6{% endif %}">
+                <div class="section-title position-relative pb-3 mb-5">
+                    {% if page.get_eyebrow %}<h5 class="fw-bold text-primary text-uppercase">{{ page.get_eyebrow }}</h5>{% endif %}
+                    <h2 class="h1 mb-0">{{ page.get_title }}</h2>
+                </div>
+                <div class="mb-4">{{ page.get_description|linebreaks }}</div>
+
+            </div>
+
+            {% if page.image or page.legacy_image %}
+                <div class="col-lg-5" style="min-height: 400px;">
+                    <div class="position-relative h-100">
+                        {% if page.image %}
+                            <img class="position-absolute w-100 h-100 rounded" src="{{ page.image.url }}" alt="{{ page.get_header_title }}" style="object-fit: cover;">
+                        {% else %}
+                            <img class="position-absolute w-100 h-100 rounded" src="{% static page.legacy_image %}" alt="{{ page.get_header_title }}" style="object-fit: cover;">
+                        {% endif %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% for section in page_sections %}{% include 'core/sections/content_section.html' with section=section %}{% endfor %}
+
+{% if page.get_cta_title or page.get_cta_description %}
+<div class="container-fluid py-5 text-center">
+    <div class="container">
+        {% if page.get_cta_title %}<h2 class="mb-4">{{ page.get_cta_title }}</h2>{% endif %}
+        {% if page.get_cta_description %}<p class="mb-4">{{ page.get_cta_description }}</p>{% endif %}
+        {% if page.get_cta_label and cta_url %}<a href="{{ cta_url }}" class="btn btn-primary px-5 py-3">{{ page.get_cta_label }}</a>{% endif %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

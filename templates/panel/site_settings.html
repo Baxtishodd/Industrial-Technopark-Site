@@ -1,0 +1,64 @@
+{% extends 'panel/base.html' %}
+
+{% block title %}Umumiy sozlamalar | Texnopark Panel{% endblock %}
+{% block page_title %}Umumiy sayt sozlamalari{% endblock %}
+{% block page_title_text %}Umumiy sozlamalar{% endblock %}
+{% block page_subtitle %}Kontaktlar, ijtimoiy tarmoqlar va sayt rasmlari{% endblock %}
+
+{% block panel_content %}
+<section class="panel-block panel-form-block">
+    <form method="post" enctype="multipart/form-data" class="panel-form-grid">
+        {% csrf_token %}
+        <div class="panel-form-intro panel-field-full">
+            <span class="panel-form-icon"><i class="bi bi-building-gear"></i></span>
+            <div><h2>Sayt nomi va aloqa</h2><p>Bu ma'lumotlar saytning barcha sahifalarida ishlatiladi.</p></div>
+        </div>
+        <div class="panel-language-tabs panel-field-full" role="tablist" aria-label="Kontent tili">
+            <span class="panel-language-label">Tahrirlash tili:</span>
+            <button type="button" class="btn btn-primary active" data-language="uz">O‘zbekcha</button>
+            <button type="button" class="btn btn-outline-primary" data-language="ru">Русский</button>
+            <button type="button" class="btn btn-outline-primary" data-language="en">English</button>
+        </div>
+        {% for field in form %}
+            {% if field.name == 'map_embed_url' %}
+                <div class="panel-form-section-title panel-field-full"><i class="bi bi-share-fill"></i><div><h3>Xarita va ijtimoiy tarmoqlar</h3><p>Faqat foydalanadigan tarmoqlaringiz havolasini kiriting.</p></div></div>
+            {% elif field.name == 'logo' %}
+                <div class="panel-form-section-title panel-field-full"><i class="bi bi-image-fill"></i><div><h3>Sayt rasmlari</h3><p>Logo, favicon va asosiy sahifa rasmlarini shu yerdan almashtiring.</p></div></div>
+            {% endif %}
+            <div data-field-name="{{ field.name }}" class="panel-field {% if field.field.widget.input_type == 'textarea' %}panel-field-full{% endif %}">
+                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="panel-required">*</span>{% endif %}</label>
+                {{ field }}
+                {% if field.help_text %}<div class="panel-help">{{ field.help_text }}</div>{% endif %}
+                {% if field.errors %}<div class="form-error">{{ field.errors|join:', ' }}</div>{% endif %}
+            </div>
+        {% endfor %}
+        <div class="panel-form-actions">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-2"></i>O‘zgarishlarni saqlash</button>
+        </div>
+    </form>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const fields = document.querySelectorAll('[data-field-name]');
+    const buttons = document.querySelectorAll('.panel-language-tabs [data-language]');
+    function showLanguage(language) {
+        fields.forEach(function (wrapper) {
+            const match = (wrapper.dataset.fieldName || '').match(/_(uz|ru|en)$/);
+            wrapper.hidden = Boolean(match && match[1] !== language);
+        });
+        buttons.forEach(function (button) {
+            const active = button.dataset.language === language;
+            button.classList.toggle('btn-primary', active);
+            button.classList.toggle('btn-outline-primary', !active);
+        });
+    }
+    buttons.forEach(function (button) {
+        button.addEventListener('click', function () { showLanguage(button.dataset.language); });
+    });
+    showLanguage('uz');
+});
+</script>
+{% endblock %}

@@ -3,9 +3,23 @@ import uuid
 from datetime import datetime
 
 from django.db import models
+from django.core.validators import FileExtensionValidator
 from django.utils.html import strip_tags
 from django.utils.translation import get_language
+from django.urls import reverse
 from django_ckeditor_5.fields import CKEditor5Field
+
+from core.validators import validate_document_size, validate_image_size
+
+
+IMAGE_VALIDATORS = [
+    FileExtensionValidator(['jpg', 'jpeg', 'png', 'webp', 'gif']),
+    validate_image_size,
+]
+DOCUMENT_VALIDATORS = [
+    FileExtensionValidator(['pdf', 'doc', 'docx', 'xls', 'xlsx']),
+    validate_document_size,
+]
 
 
 class NewsCategory(models.TextChoices):
@@ -22,6 +36,13 @@ def news_upload_path(instance, filename):
 
 
 class News(models.Model):
+    slug = models.SlugField(max_length=180, unique=True, allow_unicode=True, editable=False)
+    seo_title_uz = models.CharField(max_length=255, blank=True)
+    seo_title_ru = models.CharField(max_length=255, blank=True)
+    seo_title_en = models.CharField(max_length=255, blank=True)
+    seo_description_uz = models.TextField(blank=True)
+    seo_description_ru = models.TextField(blank=True)
+    seo_description_en = models.TextField(blank=True)
     category = models.CharField(
         max_length=20,
         choices=NewsCategory.choices,
@@ -36,7 +57,7 @@ class News(models.Model):
     body_ru = CKEditor5Field('body_ru', config_name='default')
     body_en = CKEditor5Field('body_en', config_name='default')
 
-    image = models.ImageField(upload_to=news_upload_path)
+    image = models.ImageField(upload_to=news_upload_path, validators=IMAGE_VALIDATORS)
 
     published_at = models.DateField()
     views = models.PositiveIntegerField(default=0)
@@ -50,6 +71,24 @@ class News(models.Model):
 
     def __str__(self):
         return self.title_uz
+
+    def save(self, *args, **kwargs):
+        from django.db import transaction
+        from core.slugs import reserve_and_save
+        if not self.slug:
+            from core.slugs import unique_slug
+            self.slug = unique_slug(type(self), self.title_uz or self.title_en or self.title_ru, 180, self.pk, reserved={'gallery', 'documents'})
+        with transaction.atomic():
+            reserve_and_save(self, super().save, args, kwargs)
+
+    def get_absolute_url(self):
+        return reverse('news_detail_slug', kwargs={'slug': self.slug})
+
+    def get_seo_title(self):
+        return getattr(self, 'seo_title_' + (get_language() or 'uz').split('-')[0], '') or self.get_title()
+
+    def get_seo_description(self):
+        return getattr(self, 'seo_description_' + (get_language() or 'uz').split('-')[0], '') or self.get_body_text()
 
     def get_title(self):
         lang = get_language()
@@ -93,7 +132,7 @@ class Album(models.Model):
     title_ru = models.CharField(max_length=255)
     title_en = models.CharField(max_length=255)
 
-    cover = models.ImageField(upload_to=album_cover_path)
+    cover = models.ImageField(upload_to=album_cover_path, validators=IMAGE_VALIDATORS)
     published_at = models.DateField()
 
     class Meta:
@@ -118,7 +157,7 @@ class Album(models.Model):
 
 class AlbumImage(models.Model):
     album = models.ForeignKey(Album, on_delete=models.CASCADE, related_name='images')
-    image = models.ImageField(upload_to=album_image_path)
+    image = models.ImageField(upload_to=album_image_path, validators=IMAGE_VALIDATORS)
     order = models.PositiveIntegerField(default=0)
 
     class Meta:
@@ -158,7 +197,7 @@ class Document(models.Model):
     description_ru = models.TextField(blank=True)
     description_en = models.TextField(blank=True)
 
-    file = models.FileField(upload_to=document_upload_path)
+    file = models.FileField(upload_to=document_upload_path, validators=DOCUMENT_VALIDATORS)
     published_at = models.DateField()
 
     class Meta:

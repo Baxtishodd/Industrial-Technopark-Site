@@ -52,7 +52,7 @@
     {% endwith %}
 
     <!-- Favicon -->
-    <link href="{% static 'img/favicon.ico' %}" rel="icon">
+    <link href="{% if site_settings and site_settings.favicon %}{{ site_settings.favicon.url }}{% else %}{% static 'img/favicon.ico' %}{% endif %}" rel="icon">
 
     <!-- Google Web Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -93,6 +93,7 @@
 <header class="site-header">
 {% include 'core/navbar.html' %}
 </header>
+{% include 'core/search_modal.html' %}
 <!--Navbar end-->
 
 

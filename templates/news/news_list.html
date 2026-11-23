@@ -37,7 +37,7 @@
             <div class="bg-white rounded shadow overflow-hidden h-100 d-flex flex-column">
 
                 <!-- Image -->
-                <a href="{% url 'news_detail' item.pk %}">
+                <a href="{{ item.get_absolute_url }}">
                     {% if item.image %}
                     <img src="{{ item.image.url }}" class="img-fluid w-100" alt="{{ item.get_title }}" loading="lazy"
                          style="height:220px; object-fit:cover;">
@@ -62,7 +62,7 @@
 
                     <!-- Title -->
                     <h2 class="h5 fw-bold text-dark mb-3">
-                        <a href="{% url 'news_detail' item.pk %}" class="text-decoration-none text-dark">
+                        <a href="{{ item.get_absolute_url }}" class="text-decoration-none text-dark">
                             {{ item.get_title }}
                         </a>
                     </h2>
@@ -73,7 +73,7 @@
                     </p>
 
                     <!-- Read more -->
-                    <a href="{% url 'news_detail' item.pk %}"
+                    <a href="{{ item.get_absolute_url }}"
                        class="btn btn-outline-primary btn-sm mt-3 align-self-start rounded-pill px-4">
                         {% trans "Read more" %} <i class="fa fa-arrow-right ms-1"></i>
                     </a>

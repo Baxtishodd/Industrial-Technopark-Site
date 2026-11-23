@@ -2645,3 +2645,18 @@ msgstr ""
 #: .\venv\Lib\site-packages\django\views\templates\default_urlconf.html:236
 msgid "Connect, get help, or contribute"
 msgstr ""
+
+msgid "Search"
+msgstr "Поиск"
+
+msgid "Search the site"
+msgstr "Поиск по сайту"
+
+msgid "Close"
+msgstr "Закрыть"
+
+msgid "Enter at least two characters."
+msgstr "Введите не менее двух символов."
+
+msgid "No results found."
+msgstr "Ничего не найдено."

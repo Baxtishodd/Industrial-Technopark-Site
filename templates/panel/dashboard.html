@@ -1,14 +1,39 @@
 {% extends 'panel/base.html' %}
 
-{% block title %}Dashboard | Texnopark Panel{% endblock %}
-{% block page_title %}Dashboard{% endblock %}
-{% block page_subtitle %}Asosiy bo'limlar bo'yicha tezkor boshqaruv{% endblock %}
+{% block title %}Boshqaruv markazi | Texnopark{% endblock %}
+{% block page_title %}Boshqaruv markazi{% endblock %}
+{% block page_subtitle %}Saytdagi muhim ma'lumotlarni shu yerdan tez boshqaring{% endblock %}
 
 {% block panel_content %}
+<section class="panel-quick-section">
+    <div class="panel-section-heading">
+        <div>
+            <span class="panel-eyebrow">Tezkor amallar</span>
+            <h2>Nima qilmoqchisiz?</h2>
+        </div>
+    </div>
+    <div class="panel-quick-grid">
+        {% for action in quick_actions %}
+            <a href="{{ action.url }}" class="panel-quick-action">
+                <span class="panel-quick-icon"><i class="{{ action.icon }}" aria-hidden="true"></i></span>
+                <span><strong>{{ action.title }}</strong><small>{{ action.description }}</small></span>
+                <i class="bi bi-arrow-right panel-quick-arrow" aria-hidden="true"></i>
+            </a>
+        {% endfor %}
+    </div>
+</section>
+
+<div class="panel-section-heading panel-stats-heading">
+    <div>
+        <span class="panel-eyebrow">Umumiy holat</span>
+        <h2>Sayt ko‘rsatkichlari</h2>
+    </div>
+</div>
 <section class="panel-grid">
     {% for card in cards %}
         <a href="{{ card.url }}" class="panel-card-link">
             <article class="panel-card">
+                <div class="panel-card-top"><span class="panel-card-icon"><i class="{{ card.icon }}"></i></span><i class="bi bi-arrow-up-right"></i></div>
                 <p class="panel-card-label">{{ card.title }}</p>
                 <h2 class="panel-card-value">{{ card.value }}</h2>
                 <p class="panel-card-text">{{ card.description }}</p>

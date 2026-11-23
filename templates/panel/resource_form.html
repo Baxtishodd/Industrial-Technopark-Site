@@ -2,7 +2,8 @@
 
 {% block title %}{{ page_title }} | Texnopark Panel{% endblock %}
 {% block page_title %}{{ page_title }}{% endblock %}
-{% block page_subtitle %}Ma'lumotlarni to'ldiring va saqlang{% endblock %}
+{% block page_title_text %}{{ resource.title }}{% endblock %}
+{% block page_subtitle %}Asosiy ma'lumotlarni kiriting va saqlash tugmasini bosing{% endblock %}
 
 {% block extra_head %}{{ form.media }}{% endblock %}
 
@@ -11,9 +12,42 @@
     <form method="post" enctype="multipart/form-data" class="panel-form-grid">
         {% csrf_token %}
 
+        <div class="panel-form-intro panel-field-full">
+            <span class="panel-form-icon"><i class="bi bi-pencil-square"></i></span>
+            <div><h2>Asosiy ma'lumotlar</h2><p>Yulduzcha (*) bilan belgilangan maydonlar majburiy.</p></div>
+        </div>
+
+        <div class="panel-language-tabs panel-field-full" role="tablist" aria-label="Kontent tili" hidden>
+            <span class="panel-language-label">Tahrirlash tili:</span>
+            <button type="button" class="btn btn-primary active" data-language="uz">O‘zbekcha</button>
+            <button type="button" class="btn btn-outline-primary" data-language="ru">Русский</button>
+            <button type="button" class="btn btn-outline-primary" data-language="en">English</button>
+        </div>
+
+        {% if resource.slug == 'service-pages' or resource.slug == 'project-pages' %}
+            <div class="panel-content-sections panel-field-full" hidden>
+                <details class="panel-form-section" data-content-section="header" open>
+                    <summary><span><i class="bi bi-window-fullscreen"></i><strong>Sahifa yuqori qismi</strong><small>Sarlavha va taglavha</small></span><i class="bi bi-chevron-down"></i></summary>
+                    <div class="panel-form-grid panel-form-section-fields"></div>
+                </details>
+                <details class="panel-form-section" data-content-section="main" open>
+                    <summary><span><i class="bi bi-layout-text-sidebar"></i><strong>Asosiy mazmun</strong><small>Asosiy sarlavha, matn va rasm</small></span><i class="bi bi-chevron-down"></i></summary>
+                    <div class="panel-form-grid panel-form-section-fields"></div>
+                </details>
+                <details class="panel-form-section" data-content-section="cta">
+                    <summary><span><i class="bi bi-megaphone"></i><strong>Bog‘lanish bloki</strong><small>Taklif matni va tugma</small></span><i class="bi bi-chevron-down"></i></summary>
+                    <div class="panel-form-grid panel-form-section-fields"></div>
+                </details>
+                <details class="panel-form-section" data-content-section="seo">
+                    <summary><span><i class="bi bi-search"></i><strong>Qidiruv tizimi uchun</strong><small>SEO sarlavha va tavsifi</small></span><i class="bi bi-chevron-down"></i></summary>
+                    <div class="panel-form-grid panel-form-section-fields"></div>
+                </details>
+            </div>
+        {% endif %}
+
         {% for field in form %}
-            <div class="{% if field.name == 'value_uz' or field.name == 'value_ru' or field.name == 'value_en' or field.name == 'body_uz' or field.name == 'body_ru' or field.name == 'body_en' %}panel-field-full{% endif %}">
-                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            <div data-field-name="{{ field.name }}" data-advanced="{% if field.name == 'slug' or field.name == 'url_slug' or field.name == 'legacy_image' or field.name == 'named_url' or field.name == 'route_name' or field.name == 'query_string' or field.name == 'anchor' or field.name == 'sitemap_priority' or field.name == 'robots' or field.name == 'header_class' %}true{% else %}false{% endif %}" class="panel-field {% if field.field.widget.input_type == 'textarea' or field.name == 'value_uz' or field.name == 'value_ru' or field.name == 'value_en' or field.name == 'body_uz' or field.name == 'body_ru' or field.name == 'body_en' %}panel-field-full{% endif %}">
+                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="panel-required" title="Majburiy maydon">*</span>{% endif %}</label>
                 {{ field }}
                 {% if field.help_text %}
                     <div class="panel-help">{{ field.help_text }}</div>
@@ -24,9 +58,84 @@
             </div>
         {% endfor %}
 
+        <details class="panel-advanced panel-field-full" hidden>
+            <summary><span><i class="bi bi-sliders me-2"></i>Qo‘shimcha sozlamalar</span><small>Texnik maydonlar</small></summary>
+            <div class="panel-advanced-fields"></div>
+        </details>
+
+        {% if section_formset %}
+            <div class="panel-field-full panel-section-builder-heading">
+                <hr>
+                <span class="panel-eyebrow">Sahifa konstruktori</span>
+                <h3>Sectionlar va ularning bloklari</h3>
+                <p class="panel-muted">Har bir section alohida ko‘rinishga ega. Section ichiga bir nechta blok joylashtiriladi.</p>
+                {{ section_formset.management_form }}
+                {% if section_formset.non_form_errors %}<div class="form-error">{{ section_formset.non_form_errors|join:', ' }}</div>{% endif %}
+            </div>
+            <div class="panel-field-full panel-section-builder" data-section-builder>
+                <div class="panel-section-list" data-section-list>
+                    {% for section_form in section_formset %}
+                        {% include 'panel/snippets/page_section_form.html' with section_form=section_form section_number=forloop.counter %}
+                    {% endfor %}
+                </div>
+                <button type="button" class="btn btn-outline-primary panel-add-section" data-add-section><i class="bi bi-plus-lg me-2"></i>Yangi section qo‘shish</button>
+                <template id="page-section-template">{% include 'panel/snippets/page_section_form.html' with section_form=section_formset.empty_form section_number='Yangi' %}</template>
+            </div>
+        {% endif %}
+
+        {% if formset %}
+            <div class="panel-field-full">
+                <hr>
+                <h3><i class="bi bi-layout-text-window-reverse me-2"></i>{{ formset_title }}</h3>
+                <p class="panel-muted">{{ formset_help }}</p>
+                {{ formset.management_form }}
+                {% if formset.non_form_errors %}
+                    <div class="form-error">{{ formset.non_form_errors|join:', ' }}</div>
+                {% endif %}
+            </div>
+
+            {% if is_content_block_formset %}
+                {{ block_guides|json_script:"content-block-guides" }}
+                {{ legacy_block_type_map|json_script:"legacy-block-type-map" }}
+                <div class="panel-field-full panel-block-builder{% if section_formset %} panel-block-pool{% endif %}" data-block-builder>
+                    <div class="panel-block-list" data-block-list>
+                        {% for item_form in formset %}
+                            {% include 'panel/snippets/content_block_form.html' with item_form=item_form item_number=forloop.counter %}
+                        {% endfor %}
+                    </div>
+                    <div class="panel-block-empty" data-block-empty {% if formset.total_form_count or section_formset %}hidden{% endif %}>
+                        <i class="bi bi-layout-text-window-reverse"></i>
+                        <strong>Hozircha ichki blok yo‘q</strong>
+                        <p>Afzallik, jarayon, ko‘rsatkich yoki boshqa blokni pastdagi tugma orqali qo‘shing.</p>
+                    </div>
+                    {% if not section_formset %}<button type="button" class="btn btn-outline-primary panel-add-block" data-add-block><i class="bi bi-plus-lg me-2"></i>Yangi blok qo‘shish</button>{% endif %}
+                </div>
+                <template id="content-block-template">
+                    {% include 'panel/snippets/content_block_form.html' with item_form=formset.empty_form item_number='Yangi' is_template=True %}
+                </template>
+            {% else %}
+                {% for item_form in formset %}
+                    <div class="panel-field-full panel-block">
+                        {% for hidden in item_form.hidden_fields %}{{ hidden }}{% endfor %}
+                        <h4>Rasm {{ forloop.counter }}</h4>
+                        <div class="panel-form-grid">
+                            {% for field in item_form.visible_fields %}
+                                <div class="{% if field.field.widget.input_type == 'textarea' %}panel-field-full{% endif %}">
+                                    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                    {{ field }}
+                                    {% if field.help_text %}<div class="panel-help">{{ field.help_text }}</div>{% endif %}
+                                    {% if field.errors %}<div class="form-error">{{ field.errors|join:', ' }}</div>{% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endif %}
+
         <div class="panel-form-actions">
-            <a href="{% url 'panel_resource_list' resource.slug %}" class="btn btn-outline-secondary">Bekor qilish</a>
-            <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
+            <a href="{% url 'panel_resource_list' resource.slug %}" class="btn btn-outline-secondary"><i class="bi bi-x-lg me-2"></i>Bekor qilish</a>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-2"></i>{{ submit_label }}</button>
         </div>
     </form>
     {% if object and object.avatar %}
@@ -46,4 +155,222 @@
         </div>
     {% endif %}
 </section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.querySelector('.panel-form-grid');
+    if (!form) return;
+    const buttons = document.querySelectorAll('.panel-language-tabs [data-language]');
+    const fields = form.querySelectorAll(':scope > [data-field-name]');
+    const languageTabs = document.querySelector('.panel-language-tabs');
+    const hasLanguageFields = Array.from(fields).some(function (wrapper) {
+        return /_(uz|ru|en)$/.test(wrapper.dataset.fieldName || '');
+    });
+
+    if (hasLanguageFields) languageTabs.hidden = false;
+
+    function showLanguage(language) {
+        fields.forEach(function (wrapper) {
+            const name = wrapper.dataset.fieldName || '';
+            const match = name.match(/_(uz|ru|en)$/);
+            wrapper.hidden = Boolean(match && match[1] !== language);
+        });
+        buttons.forEach(function (button) {
+            const active = button.dataset.language === language;
+            button.classList.toggle('active', active);
+            button.classList.toggle('btn-primary', active);
+            button.classList.toggle('btn-outline-primary', !active);
+        });
+    }
+
+    buttons.forEach(function (button) {
+        button.addEventListener('click', function () { showLanguage(button.dataset.language); });
+    });
+    if (hasLanguageFields) showLanguage('uz');
+
+    const linkType = form.querySelector('[name="link_type"]');
+    if (linkType) {
+        function showMenuTarget() {
+            const page = form.querySelector('[data-field-name="page_target"]');
+            const manual = form.querySelector('[data-field-name="manual_url"]');
+            if (page) page.hidden = linkType.value !== 'page';
+            if (manual) manual.hidden = linkType.value !== 'manual';
+        }
+        linkType.addEventListener('change', showMenuTarget);
+        showMenuTarget();
+    }
+
+    const advanced = form.querySelector('.panel-advanced');
+    const advancedFields = form.querySelector('.panel-advanced-fields');
+    const technicalFields = Array.from(fields).filter(function (wrapper) {
+        return wrapper.dataset.advanced === 'true';
+    });
+    if (technicalFields.length) {
+        technicalFields.forEach(function (wrapper) { advancedFields.appendChild(wrapper); });
+        advanced.hidden = false;
+        if (advancedFields.querySelector('.form-error')) advanced.open = true;
+    }
+
+    const contentSections = form.querySelector('.panel-content-sections');
+    if (contentSections) {
+        function sectionForField(name) {
+            if (name.startsWith('header_')) return 'header';
+            if (name.startsWith('secondary_')) return 'secondary';
+            if (name.startsWith('cta_')) return 'cta';
+            if (name.startsWith('seo_')) return 'seo';
+            if (name === 'image' || name.startsWith('eyebrow_') || name.startsWith('title_') || name.startsWith('description_')) return 'main';
+            return '';
+        }
+        let movedFields = 0;
+        Array.from(fields).forEach(function (wrapper) {
+            if (wrapper.dataset.advanced === 'true') return;
+            const sectionName = sectionForField(wrapper.dataset.fieldName || '');
+            if (!sectionName) return;
+            const target = contentSections.querySelector('[data-content-section="' + sectionName + '"] .panel-form-section-fields');
+            if (target) {
+                target.appendChild(wrapper);
+                movedFields += 1;
+            }
+        });
+        if (movedFields) contentSections.hidden = false;
+    }
+
+    const builder = form.querySelector('[data-block-builder]');
+    if (builder) {
+        const guides = JSON.parse(document.getElementById('content-block-guides').textContent || '{}');
+        const legacyMap = JSON.parse(document.getElementById('legacy-block-type-map').textContent || '{}');
+        const list = builder.querySelector('[data-block-list]');
+        const template = document.getElementById('content-block-template');
+        const totalForms = form.querySelector('input[name="items-TOTAL_FORMS"]');
+        const sectionBuilder = form.querySelector('[data-section-builder]');
+
+        function fieldInput(block, name, language) { return block.querySelector('[name$="-' + name + (language ? '_' + language : '') + '"]'); }
+        function value(block, name, language) {
+            const preferred = fieldInput(block, name, language), english = fieldInput(block, name, 'en'), uzbek = fieldInput(block, name, 'uz');
+            return (preferred && preferred.value.trim()) || (english && english.value.trim()) || (uzbek && uzbek.value.trim()) || '';
+        }
+        function sectionEditor(id, key) {
+            if (!sectionBuilder) return null;
+            if (id) return sectionBuilder.querySelector('[data-section-id="' + id + '"]');
+            if (key) return sectionBuilder.querySelector('[data-section-key="' + key + '"]');
+            return null;
+        }
+        function sectionType(block) {
+            const parentSelect = block.querySelector('select[name$="-page_section"]');
+            const clientKey = block.querySelector('input[name$="-section_client_key"]');
+            const editor = sectionEditor(parentSelect ? parentSelect.value : '', clientKey ? clientKey.value : '');
+            const typeSelect = editor ? editor.querySelector('select[name$="-section_type"]') : null;
+            return typeSelect ? typeSelect.value : '';
+        }
+        function refreshBlock(block) {
+            const type = sectionType(block), guide = guides[type] || {}, allowed = guide.fields || [], language = block.dataset.language || 'uz';
+            block.querySelectorAll('[data-block-field]').forEach(function (wrapper) {
+                const name = wrapper.dataset.blockField || '', match = name.match(/_(uz|ru|en)$/), base = name.replace(/_(uz|ru|en)$/, '');
+                wrapper.hidden = !((base === 'order' || base === 'is_active' || allowed.includes(base)) && (!match || match[1] === language));
+            });
+            block.querySelectorAll('[data-block-language]').forEach(function (button) { button.classList.toggle('active', button.dataset.blockLanguage === language); });
+            const heading = block.querySelector('[data-block-heading]'), guideTitle = block.querySelector('[data-guide-title]'), guideDescription = block.querySelector('[data-guide-description]'), guideAppearance = block.querySelector('[data-guide-appearance]');
+            if (heading) heading.textContent = value(block, 'title', language) || guide.label || 'Kontent bloki';
+            if (guideTitle) guideTitle.textContent = guide.label || 'Section bloki';
+            if (guideDescription) guideDescription.textContent = guide.description || '';
+            if (guideAppearance) guideAppearance.textContent = guide.appearance || '';
+            const preview = block.querySelector('[data-preview-card]'); if (preview) preview.className = 'panel-preview-card type-' + (type || 'default');
+            const titlePreview = block.querySelector('[data-preview-title]'); if (titlePreview) titlePreview.textContent = value(block, 'title', language) || 'Blok sarlavhasi';
+            const descPreview = block.querySelector('[data-preview-description]'); if (descPreview) { descPreview.textContent = value(block, 'description', language) || 'Tavsif matni'; descPreview.hidden = !allowed.includes('description'); }
+            const valuePreview = block.querySelector('[data-preview-value]'), valueInput = fieldInput(block, 'value', ''); if (valuePreview) { valuePreview.textContent = valueInput && valueInput.value ? valueInput.value : '100+'; valuePreview.hidden = !allowed.includes('value'); }
+            const iconPreview = block.querySelector('[data-preview-icon]'), iconInput = fieldInput(block, 'icon', ''); if (iconPreview) { iconPreview.hidden = !allowed.includes('icon'); const icon = iconPreview.querySelector('i'); if (icon) icon.className = iconInput && iconInput.value.trim() ? iconInput.value.trim() : 'bi bi-check-lg'; }
+            const imagePreview = block.querySelector('[data-preview-image]'); if (imagePreview) imagePreview.hidden = !allowed.includes('image');
+            const legacySelect = block.querySelector('select[name$="-section"]'); if (legacySelect && legacyMap[type]) legacySelect.value = legacyMap[type];
+        }
+        function moveBlock(block) {
+            const select = block.querySelector('select[name$="-page_section"]'), clientKey = block.querySelector('input[name$="-section_client_key"]'), editor = sectionEditor(select ? select.value : '', clientKey ? clientKey.value : '');
+            const target = editor ? editor.querySelector('[data-section-block-list]') : list;
+            if (target && block.parentElement !== target) target.appendChild(block);
+            if (editor) editor.querySelector('[data-section-no-blocks]').hidden = true;
+        }
+        function initBlock(block) {
+            if (block.dataset.initialized) return; block.dataset.initialized = 'true'; block.dataset.language = 'uz';
+            block.querySelectorAll('[data-block-language]').forEach(function (button) { button.addEventListener('click', function () { block.dataset.language = button.dataset.blockLanguage; refreshBlock(block); }); });
+            block.addEventListener('input', function () { refreshBlock(block); });
+            block.addEventListener('change', function (event) {
+                if (event.target.matches('select[name$="-page_section"]')) moveBlock(block);
+                if (event.target.matches('input[type="file"]') && event.target.files[0]) { const image = block.querySelector('[data-preview-image]'); image.innerHTML = '<img alt="Rasm preview">'; image.querySelector('img').src = URL.createObjectURL(event.target.files[0]); }
+                refreshBlock(block);
+            });
+            const body = block.querySelector('.panel-block-editor-body'), removed = block.querySelector('.panel-block-removed'), del = block.querySelector('input[name$="-DELETE"]');
+            block.querySelector('[data-block-delete]').addEventListener('click', function () { del.checked = true; block.classList.add('is-removed'); body.hidden = true; removed.hidden = false; this.hidden = true; block.querySelector('[data-block-restore]').hidden = false; });
+            block.querySelector('[data-block-restore]').addEventListener('click', function () { del.checked = false; block.classList.remove('is-removed'); body.hidden = false; removed.hidden = true; this.hidden = true; block.querySelector('[data-block-delete]').hidden = false; });
+            block.querySelector('[data-block-collapse]').addEventListener('click', function () { body.hidden = !body.hidden; this.querySelector('i').className = body.hidden ? 'bi bi-chevron-down' : 'bi bi-chevron-up'; });
+            moveBlock(block); refreshBlock(block);
+        }
+        function addBlock(section) {
+            const index = Number(totalForms.value), holder = document.createElement('div'); holder.innerHTML = template.innerHTML.replace(/__prefix__/g, String(index)).trim();
+            const block = holder.firstElementChild; list.appendChild(block); totalForms.value = String(index + 1);
+            block.querySelector('select[name$="-page_section"]').value = section.dataset.sectionId || '';
+            block.querySelector('input[name$="-section_client_key"]').value = section.dataset.sectionId ? '' : section.dataset.sectionKey;
+            const order = fieldInput(block, 'order', ''); if (order) order.value = String((section.querySelectorAll('[data-block-form]').length + 1) * 10);
+            initBlock(block); block.scrollIntoView({behavior: 'smooth', block: 'center'});
+        }
+        function initSection(section) {
+            if (section.dataset.initialized) return; section.dataset.initialized = 'true'; let language = 'uz';
+            const type = section.querySelector('select[name$="-section_type"]'), name = section.querySelector('input[name$="-internal_name"]'), body = section.querySelector('.panel-section-editor-body');
+            function refreshSection() {
+                section.querySelector('[data-section-heading]').textContent = name.value || 'Yangi section';
+                section.querySelectorAll('[data-section-field]').forEach(function (wrapper) { const field = wrapper.dataset.sectionField || '', match = field.match(/_(uz|ru|en)$/), base = field.replace(/_(uz|ru|en)$/, ''); const relevant = (base !== 'image' && base !== 'image_position' || type.value === 'image_text') && (base !== 'button_label' && base !== 'button_url' || type.value === 'cta'); wrapper.hidden = !relevant || Boolean(match && match[1] !== language); });
+                section.querySelector('.panel-section-block-area').hidden = ['text', 'image_text', 'cta'].includes(type.value);
+                section.querySelectorAll('[data-type-choice]').forEach(function (button) { button.classList.toggle('active', button.dataset.typeChoice === type.value); });
+                section.querySelectorAll('[data-section-language]').forEach(function (button) { button.classList.toggle('active', button.dataset.sectionLanguage === language); });
+                section.querySelectorAll('[data-block-form]').forEach(refreshBlock);
+            }
+            section.querySelectorAll('[data-section-language]').forEach(function (button) { button.addEventListener('click', function () { language = button.dataset.sectionLanguage; refreshSection(); }); });
+            const cards = section.querySelector('[data-type-cards]');
+            const typeInfo = {
+                list: ['bi-list-check', 'Belgili qisqa afzalliklar ro‘yxati'],
+                cards: ['bi-grid', 'Ikonka va tavsifli kartochkalar'],
+                steps: ['bi-signpost-split', 'Ketma-ket jarayon bosqichlari'],
+                metrics: ['bi-bar-chart', 'Katta raqamlar va ko‘rsatkichlar'],
+                products: ['bi-box-seam', 'Mahsulot nomi, rasmi va tavsifi'],
+                logos: ['bi-building', 'Hamkorlar logotiplari qatori'],
+                image_text: ['bi-layout-split', 'Rasm yonida sarlavha va matn'],
+                text: ['bi-text-paragraph', 'Sarlavha va batafsil matn'],
+                gallery: ['bi-images', 'Bir nechta rasm to‘plami'],
+                cta: ['bi-cursor', 'Murojaatga yo‘naltiruvchi tugma']
+            };
+            if (cards) Array.from(type.options).filter(function (option) { return option.value; }).forEach(function (option) {
+                const button = document.createElement('button'), info = typeInfo[option.value] || ['bi-layout-text-window', 'Section ko‘rinishi'];
+                button.type = 'button'; button.dataset.typeChoice = option.value;
+                const icon = document.createElement('i'); icon.className = 'bi ' + info[0]; icon.setAttribute('aria-hidden', 'true');
+                const label = document.createElement('strong'); label.textContent = option.textContent;
+                const description = document.createElement('small'); description.textContent = info[1];
+                button.append(icon, label, description);
+                button.addEventListener('click', function () { type.value = option.value; type.dispatchEvent(new Event('change', {bubbles: true})); }); cards.appendChild(button);
+            });
+            section.addEventListener('input', refreshSection); section.addEventListener('change', refreshSection);
+            section.querySelector('[data-section-collapse]').addEventListener('click', function () { body.hidden = !body.hidden; this.querySelector('i').className = body.hidden ? 'bi bi-chevron-down' : 'bi bi-chevron-up'; });
+            section.querySelector('[data-section-delete]').addEventListener('click', function () { const del = section.querySelector('[data-section-delete-field] input'); del.checked = !del.checked; section.classList.toggle('is-removed', del.checked); body.hidden = del.checked; this.innerHTML = del.checked ? '<i class="bi bi-arrow-counterclockwise me-1"></i>Tiklash' : '<i class="bi bi-trash me-1"></i>Sectionni olib tashlash'; });
+            const add = section.querySelector('[data-add-block-for-section]'); if (add) add.addEventListener('click', function () { addBlock(section); });
+            refreshSection();
+        }
+        function makeSortable(container, itemSelector, handleSelector, orderSuffix) {
+            if (!container || container.dataset.sortable) return; container.dataset.sortable = 'true'; let dragged = null;
+            container.addEventListener('mousedown', function (event) { const handle = event.target.closest(handleSelector); if (handle) handle.closest(itemSelector).draggable = true; });
+            container.addEventListener('dragstart', function (event) { dragged = event.target.closest(itemSelector); if (!dragged) return; dragged.classList.add('is-dragging'); event.dataTransfer.effectAllowed = 'move'; });
+            container.addEventListener('dragover', function (event) { if (!dragged) return; event.preventDefault(); const target = event.target.closest(itemSelector); if (!target || target === dragged || target.parentElement !== container) return; const rect = target.getBoundingClientRect(); container.insertBefore(dragged, event.clientY < rect.top + rect.height / 2 ? target : target.nextSibling); });
+            container.addEventListener('dragend', function () { if (!dragged) return; dragged.classList.remove('is-dragging'); dragged.draggable = false; dragged = null; container.querySelectorAll(':scope > ' + itemSelector).forEach(function (item, index) { const order = item.querySelector('[name$="-' + orderSuffix + '"]'); if (order) order.value = String((index + 1) * 10); const number = item.querySelector('[data-section-number], [data-block-number]'); if (number) number.textContent = String(index + 1); }); });
+        }
+        if (sectionBuilder) {
+            const sectionTotal = form.querySelector('input[name="sections-TOTAL_FORMS"]'), sectionTemplate = document.getElementById('page-section-template'), sectionList = sectionBuilder.querySelector('[data-section-list]');
+            sectionList.querySelectorAll('[data-section-form]').forEach(initSection);
+            makeSortable(sectionList, '[data-section-form]', '[data-section-drag]', 'order');
+            sectionList.querySelectorAll('[data-section-block-list]').forEach(function (blockList) { makeSortable(blockList, '[data-block-form]', '[data-block-drag]', 'order'); });
+            sectionBuilder.querySelector('[data-add-section]').addEventListener('click', function () { const index = Number(sectionTotal.value), holder = document.createElement('div'); holder.innerHTML = sectionTemplate.innerHTML.replace(/__prefix__/g, String(index)).trim(); const section = holder.firstElementChild, key = 'new-section-' + index; section.dataset.sectionKey = key; section.querySelector('input[name$="-client_key"]').value = key; sectionList.appendChild(section); sectionTotal.value = String(index + 1); initSection(section); makeSortable(section.querySelector('[data-section-block-list]'), '[data-block-form]', '[data-block-drag]', 'order'); section.scrollIntoView({behavior: 'smooth', block: 'center'}); });
+        }
+        list.querySelectorAll('[data-block-form]').forEach(initBlock);
+        if (sectionBuilder) builder.classList.add('is-organized');
+        const generalAdd = builder.querySelector('[data-add-block]'); if (generalAdd) generalAdd.addEventListener('click', function () { const first = form.querySelector('[data-section-id]:not([data-section-id=""])'); if (first) addBlock(first); });
+    }
+});
+</script>
 {% endblock %}

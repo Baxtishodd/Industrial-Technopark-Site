@@ -10,55 +10,29 @@
 <div class="container-fluid">
     <nav class="navbar navbar-expand-lg navbar-dark px-5 py-3" aria-label="{% trans 'Main navigation' %}">
         <a href="{% url 'home' %}" class="navbar-brand p-0">
-            <img src="{% static 'img/logo.svg' %}" alt="Industrial Technopark Logo" style="height:50px;">
+            <img src="{% if site_settings and site_settings.logo %}{{ site_settings.logo.url }}{% else %}{% static 'img/logo.svg' %}{% endif %}" alt="{{ site_content.global_site_name }}" style="height:50px;">
         </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="{% trans 'Toggle navigation' %}">
             <span class="fa fa-bars" aria-hidden="true"></span>
         </button>
         <div class="collapse navbar-collapse" id="navbarCollapse">
             <div class="navbar-nav ms-auto py-0">
-                <a href="{% url 'home' %}" class="nav-item nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">{% trans "Home" %}</a>
-                <a href="{% url 'home' %}#about" class="nav-item nav-link">{% trans "About Us" %}</a>
-                <div class="nav-item dropdown">
-                    <a href="#" class="nav-link dropdown-toggle {% if request.resolver_match.url_name in 'electric_power hot_water steam_supply gas_supply security' %}active{% endif %}" data-bs-toggle="dropdown">{% trans "Services" %}</a>
-                    <div class="dropdown-menu m-0">
-                        <a href="{% url 'electric_power' %}" class="dropdown-item ">{% trans "Electric Power Supply" %}</a>
-                        <a href="{% url 'hot_water' %}" class="dropdown-item">{% trans "Hot Water Supply" %}</a>
-                        <a href="{% url 'steam_supply' %}" class="dropdown-item">{% trans "Steam Supply" %}</a>
-                        <a href="{% url 'gas_supply' %}" class="dropdown-item">{% trans "Gas Supply" %}</a>
-                        <a href="{% url 'security' %}" class="dropdown-item">{% trans "24/7 Security Service" %}</a>
-                    </div>
-                </div>
-                <div class="nav-item dropdown">
-                    <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">{% trans "Projects" %}</a>
-                    <div class="dropdown-menu m-0">
-                        <a href="{% url 'dyeing_finishing' %}" class="dropdown-item">{% trans "Dyeing & Finishing" %}</a>
-                        <a href="{% url 'flour_production' %}" class="dropdown-item">{% trans "Flour Production" %}</a>
-                        <a href="{% url 'power_generation' %}" class="dropdown-item">{% trans "Power Generation" %}</a>
-                        <a href="{% url 'garment_manufacturing' %}" class="dropdown-item">{% trans "Garment Manufacturing" %}</a>
-                        <a href="{% url 'oil_production' %}" class="dropdown-item">{% trans "Oil Production" %}</a>
-                    </div>
-                </div>
-                 <div class="nav-item dropdown">
-                    <a href="#" class="nav-link dropdown-toggle {% if request.resolver_match.url_name in 'news_list news_detail' %}active{% endif %}" data-bs-toggle="dropdown">{% trans "News" %}</a>
-                    <div class="dropdown-menu m-0">
-                        <a href="{% url 'news_list' %}" class="dropdown-item">{% trans "News" %}</a>
-                        <a href="{% url 'news_list' %}?category=events" class="dropdown-item">{% trans "Events" %}</a>
-                        <a href="{% url 'news_list' %}?category=press_release" class="dropdown-item">{% trans "Press-reliz" %}</a>
-                        <a href="{% url 'news_list' %}?category=reports" class="dropdown-item">{% trans "Reports" %}</a>
-                        <a href="{% url 'gallery_list' %}" class="dropdown-item">{% trans "Gallery" %}</a>
-                        <a href="{% url 'document_list' %}" class="dropdown-item">{% trans "Documents" %}</a>
-                    </div>
-                </div>
-                <div class="nav-item dropdown">
-                    <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">{% trans "Contact" %}</a>
-                    <div class="dropdown-menu m-0">
-                        <a href="{% url 'leadership' %}" class="dropdown-item">{% trans "Leadership" %}</a>
-                        <a href="{% url 'management' %}" class="dropdown-item">{% trans "Management" %}</a>
-                        <a href="{% url 'feedback' %}" class="dropdown-item">{% trans "Feedback" %}</a>
-                        <a href="{% url 'location' %}" class="dropdown-item">{% trans "Location" %}</a>
-                    </div>
-                </div>
+                {% for item in navbar_menu %}
+                    {% with children=item.children.all %}
+                        {% if children %}
+                            <div class="nav-item dropdown">
+                                <a href="{{ item.get_url }}" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">{{ item.get_label }}</a>
+                                <div class="dropdown-menu m-0">
+                                    {% for child in children %}
+                                        <a href="{{ child.get_url }}" class="dropdown-item"{% if child.open_new_tab %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ child.get_label }}</a>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% else %}
+                            <a href="{{ item.get_url }}" class="nav-item nav-link{% if request.resolver_match.url_name == item.named_url %} active{% endif %}"{% if item.open_new_tab %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ item.get_label }}</a>
+                        {% endif %}
+                    {% endwith %}
+                {% endfor %}
 
                 <div class="nav-item dropdown">
                     {% get_current_language as LANGUAGE_CODE %}

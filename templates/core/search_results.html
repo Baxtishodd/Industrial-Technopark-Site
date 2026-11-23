@@ -1,0 +1,28 @@
+{% extends 'core/base.html' %}
+{% load i18n %}
+
+{% block content %}
+<div class="container-fluid bg-header py-5 location-header">
+    <div class="row py-5"><div class="col-12 text-center"><h1 class="display-4 text-white">{% trans 'Search' %}</h1></div></div>
+</div>
+<div class="container py-5">
+    <form action="{% url 'search' %}" method="get" class="input-group mb-5">
+        <input name="q" value="{{ query }}" type="search" minlength="2" maxlength="100" required class="form-control p-3" placeholder="{% trans 'Search the site' %}">
+        <button class="btn btn-primary px-4" type="submit">{% trans 'Search' %}</button>
+    </form>
+    {% if query|length < 2 %}
+        <p class="text-muted">{% trans 'Enter at least two characters.' %}</p>
+    {% elif results %}
+        <div class="list-group">
+            {% for result in results %}
+                <a href="{{ result.url }}" class="list-group-item list-group-item-action py-3">
+                    <small class="text-uppercase text-primary">{{ result.type }}</small>
+                    <h5 class="mb-0">{{ result.title }}</h5>
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="text-muted">{% trans 'No results found.' %}</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -5,6 +5,9 @@ from django.conf.urls.static import static
 
 urlpatterns = [
     path('', views.home, name='home'),
+    path('search/', views.search, name='search'),
+    path('services/<str:slug>/', views.service_detail, name='service_detail'),
+    path('projects/<str:slug>/', views.project_detail, name='project_detail'),
 
     # services
     path('electric_power', views.electric_power, name='electric_power'),

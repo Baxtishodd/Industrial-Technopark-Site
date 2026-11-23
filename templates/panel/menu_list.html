@@ -1,0 +1,41 @@
+{% extends 'panel/base.html' %}
+{% block title %}Sayt menyulari | Texnopark{% endblock %}
+{% block page_title %}Sayt menyulari{% endblock %}
+{% block page_title_text %}Sayt menyulari{% endblock %}
+{% block page_subtitle %}Saytning yuqori va pastki menyu bandlarini boshqaring{% endblock %}
+{% block panel_content %}
+<section class="panel-menu-page">
+    <nav class="panel-menu-locations" aria-label="Menyu joylashuvi">
+        <a class="panel-menu-location {% if menu_location == 'navbar' %}active{% endif %}" href="?location=navbar{% if menu_query %}&amp;q={{ menu_query|urlencode }}{% endif %}" {% if menu_location == 'navbar' %}aria-current="page"{% endif %}><span class="panel-menu-location-icon"><i class="bi bi-layout-text-sidebar-reverse" aria-hidden="true"></i></span><span><strong>Yuqori menyu</strong><small>Saytning yuqori qismida ko‘rinadi</small></span></a>
+        <a class="panel-menu-location {% if menu_location == 'footer' %}active{% endif %}" href="?location=footer{% if menu_query %}&amp;q={{ menu_query|urlencode }}{% endif %}" {% if menu_location == 'footer' %}aria-current="page"{% endif %}><span class="panel-menu-location-icon"><i class="bi bi-layout-text-window" aria-hidden="true"></i></span><span><strong>Pastki menyu</strong><small>Saytning pastki qismida ko‘rinadi</small></span></a>
+    </nav>
+    <div class="panel-menu-content panel-block">
+    <div class="panel-block-header panel-menu-heading">
+        <div><span class="panel-menu-kicker">MENYU BANDLARI</span><h3>{% if menu_location == 'navbar' %}Yuqori menyu{% else %}Pastki menyu{% endif %}</h3><p class="panel-muted mb-0">{{ page_obj.paginator.count }} ta asosiy band{% if menu_query %} topildi{% endif %}. Ichki bandlar tegishli menyu ostida joylashgan.</p></div>
+        <a href="{% url 'panel_resource_create' 'menu-items' %}?location={{ menu_location }}" class="btn btn-primary"><i class="bi bi-plus-lg me-2"></i>Yangi band qo‘shish</a>
+    </div>
+    <form method="get" class="panel-menu-search" role="search">
+        <input type="hidden" name="location" value="{{ menu_location }}">
+        <label for="menu-search" class="visually-hidden">Menyu nomini qidirish</label>
+        <input id="menu-search" class="form-control" type="search" name="q" value="{{ menu_query }}" placeholder="Menyu nomini qidirish">
+        <button class="btn btn-primary" type="submit">Qidirish</button>
+        {% if menu_query %}<a href="?location={{ menu_location }}" class="btn btn-outline-secondary">Tozalash</a>{% endif %}
+    </form>
+    {% if page_obj.object_list %}
+        <div class="panel-menu-groups">{% for item in page_obj.object_list %}
+            <div class="panel-menu-group">
+                {% include 'panel/snippets/menu_row.html' with item=item child=False %}
+                {% if item.children.all %}<div class="panel-menu-children"><span class="panel-menu-children-label">ICHKI BANDLAR</span>{% for child_item in item.children.all %}{% include 'panel/snippets/menu_row.html' with item=child_item child=True %}{% endfor %}</div>{% endif %}
+            </div>
+        {% endfor %}</div>
+        {% if page_obj.paginator.num_pages > 1 %}
+            <nav class="panel-pagination-wrap" aria-label="Menyu sahifalari"><ul class="pagination mb-0">
+                {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?{{ menu_query_string }}&amp;page=1">Birinchi</a></li><li class="page-item"><a class="page-link" href="?{{ menu_query_string }}&amp;page={{ page_obj.previous_page_number }}">Oldingi</a></li>{% endif %}
+                {% for number in page_range %}{% if number == page_obj.paginator.ELLIPSIS %}<li class="page-item disabled"><span class="page-link">{{ number }}</span></li>{% elif number == page_obj.number %}<li class="page-item active"><span class="page-link" aria-current="page">{{ number }}</span></li>{% else %}<li class="page-item"><a class="page-link" href="?{{ menu_query_string }}&amp;page={{ number }}">{{ number }}</a></li>{% endif %}{% endfor %}
+                {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?{{ menu_query_string }}&amp;page={{ page_obj.next_page_number }}">Keyingi</a></li><li class="page-item"><a class="page-link" href="?{{ menu_query_string }}&amp;page={{ page_obj.paginator.num_pages }}">Oxirgi</a></li>{% endif %}
+            </ul></nav>
+        {% endif %}
+    {% else %}<div class="panel-menu-empty"><i class="bi bi-search" aria-hidden="true"></i><strong>{% if menu_query %}Hech narsa topilmadi{% else %}Menyu hali bo‘sh{% endif %}</strong><p>{% if menu_query %}Boshqa nom bilan qidiring yoki qidiruvni tozalang.{% else %}Birinchi bandni yuqoridagi tugma orqali qo‘shing.{% endif %}</p></div>{% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,62 @@
+<article class="panel-block-editor{% if is_template %} is-template{% endif %}" data-block-form>
+    {% for hidden in item_form.hidden_fields %}{{ hidden }}{% endfor %}
+    {% if item_form.non_field_errors %}<div class="form-error">{{ item_form.non_field_errors|join:', ' }}</div>{% endif %}
+
+    <header class="panel-block-editor-header">
+        <div class="panel-editor-title"><span class="panel-drag-handle" data-block-drag title="Sudrab tartiblang"><i class="bi bi-grip-vertical"></i></span><div><span class="panel-block-number">Blok <span data-block-number>{{ item_number }}</span></span><h4 data-block-heading>Yangi kontent bloki</h4></div></div>
+        <div class="panel-block-header-actions">
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-block-collapse aria-label="Blokni yig‘ish"><i class="bi bi-chevron-up"></i></button>
+            <button type="button" class="btn btn-sm btn-outline-danger" data-block-delete><i class="bi bi-trash me-1"></i>Olib tashlash</button>
+            <button type="button" class="btn btn-sm btn-outline-primary" data-block-restore hidden><i class="bi bi-arrow-counterclockwise me-1"></i>Tiklash</button>
+        </div>
+    </header>
+
+    <div class="panel-block-editor-body">
+        <div class="panel-block-fields">
+            <div class="panel-field panel-block-section-field" hidden>
+                {{ item_form.page_section }}
+                {{ item_form.section }}
+                {% if item_form.page_section.errors %}<div class="form-error">{{ item_form.page_section.errors|join:', ' }}</div>{% endif %}
+            </div>
+
+            <div class="panel-block-guide" data-block-guide>
+                <i class="bi bi-info-circle-fill"></i>
+                <div><strong data-guide-title>Blok turini tanlang</strong><p data-guide-description>Tanlangan blok saytda qanday ko‘rinishi shu yerda tushuntiriladi.</p><small><i class="bi bi-eye me-1"></i><span data-guide-appearance>Ko‘rinish tavsifi</span></small></div>
+            </div>
+
+            <div class="panel-block-language-tabs" role="tablist" aria-label="Blok tili">
+                <button type="button" class="active" data-block-language="uz">O‘zbekcha</button>
+                <button type="button" data-block-language="ru">Русский</button>
+                <button type="button" data-block-language="en">English</button>
+            </div>
+
+            <div class="panel-form-grid panel-block-field-grid">
+                {% for field in item_form.visible_fields %}
+                    {% if field.name != 'section' and field.name != 'page_section' and field.name != 'DELETE' %}
+                        <div class="panel-field {% if field.field.widget.input_type == 'textarea' %}panel-field-full{% endif %}" data-block-field="{{ field.name }}">
+                            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="panel-required">*</span>{% endif %}</label>
+                            {{ field }}
+                            {% if field.help_text %}<div class="panel-help">{{ field.help_text }}</div>{% endif %}
+                            {% if field.errors %}<div class="form-error">{{ field.errors|join:', ' }}</div>{% endif %}
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+
+        <aside class="panel-block-preview">
+            <div class="panel-preview-label"><i class="bi bi-eye me-2"></i>Taxminiy ko‘rinishi</div>
+            <div class="panel-preview-card" data-preview-card>
+                <div class="panel-preview-icon" data-preview-icon><i class="bi bi-grid"></i></div>
+                <div class="panel-block-preview-image" data-preview-image>{% if item_form.instance.image %}<img src="{{ item_form.instance.image.url }}" alt="Joriy rasm">{% else %}<i class="bi bi-image"></i><span>Rasm yoki logotip</span>{% endif %}</div>
+                <div class="panel-preview-value" data-preview-value></div>
+                <strong data-preview-title>Blok sarlavhasi</strong>
+                <p data-preview-description>Tavsif matni shu yerda ko‘rinadi.</p>
+            </div>
+            <p class="panel-preview-note">Bu soddalashtirilgan preview. Saytdagi rang va o‘lcham sahifa dizayniga mos bo‘ladi.</p>
+        </aside>
+    </div>
+
+    <div class="panel-block-removed" hidden><i class="bi bi-trash3"></i><span>Bu blok saqlanganda o‘chiriladi.</span></div>
+    <span class="panel-delete-input">{{ item_form.DELETE }}</span>
+</article>

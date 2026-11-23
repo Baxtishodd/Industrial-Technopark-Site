@@ -5,20 +5,45 @@ from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.forms import AuthenticationForm
 from django.core.paginator import Paginator
+from django.db import transaction
+from django.db.models import Q, Prefetch
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
 
 from contact.models import ContactSubmission
-from core.models import Leadership, Management, PartnerLogo, SiteContent
-from news.models import News
+from core.models import (
+    Leadership,
+    Management,
+    MenuItem,
+    PageSEO,
+    PartnerLogo,
+    ProjectPage,
+    ServicePage,
+    SiteSettings,
+    SiteContent,
+)
+from news.models import Album, Document, News
 
 from .panel_forms import (
+    AlbumForm,
+    AlbumImageFormSet,
     ContactSubmissionProcessForm,
+    DocumentForm,
     LeadershipForm,
     ManagementForm,
+    MenuItemForm,
     NewsForm,
     PartnerLogoForm,
+    PageSEOForm,
+    ProjectPageForm,
+    ProjectPageItemFormSet,
+    ProjectPageSectionFormSet,
+    ServicePageForm,
+    ServicePageItemFormSet,
+    ServicePageSectionFormSet,
+    SiteSettingsForm,
     SiteContentForm,
     SiteContentSectionForm,
 )
@@ -67,32 +92,32 @@ PANEL_RESOURCES = {
     ),
     'management': PanelResource(
         slug='management',
-        title='Management',
+        title='Boshqaruv jamoasi',
         model=Management,
         form_class=ManagementForm,
         list_columns=('order', 'fullname_uz', 'position_uz', 'phone', 'email'),
-        create_label="Yangi management qo'shish",
-        empty_text="Hozircha management ma'lumotlari yo'q.",
+        create_label="Boshqaruv a'zosini qo'shish",
+        empty_text="Hozircha boshqaruv jamoasi kiritilmagan.",
         ordering=('order', 'fullname_uz'),
     ),
     'leadership': PanelResource(
         slug='leadership',
-        title='Leadership',
+        title='Rahbariyat',
         model=Leadership,
         form_class=LeadershipForm,
         list_columns=('order', 'fullname_uz', 'position_uz', 'phone', 'email'),
-        create_label="Yangi leadership qo'shish",
-        empty_text="Hozircha leadership ma'lumotlari yo'q.",
+        create_label="Rahbariyat a'zosini qo'shish",
+        empty_text="Hozircha rahbariyat ma'lumotlari kiritilmagan.",
         ordering=('order', 'fullname_uz'),
     ),
     'partner-logos': PanelResource(
         slug='partner-logos',
-        title='Vendor logolari',
+        title='Hamkorlar logotiplari',
         model=PartnerLogo,
         form_class=PartnerLogoForm,
         list_columns=('order', 'name', 'website_url', 'is_active'),
         create_label="Yangi logo qo'shish",
-        empty_text="Hozircha vendor logolar yo'q.",
+        empty_text="Hozircha hamkorlar logotiplari yo'q.",
         ordering=('order', 'name'),
     ),
     'news': PanelResource(
@@ -104,6 +129,66 @@ PANEL_RESOURCES = {
         create_label="Yangi yangilik qo'shish",
         empty_text="Hozircha yangiliklar yo'q.",
         ordering=('-published_at', '-pk'),
+    ),
+    'service-pages': PanelResource(
+        slug='service-pages',
+        title='Xizmat sahifalari',
+        model=ServicePage,
+        form_class=ServicePageForm,
+        list_columns=('order', 'header_title_en', 'slug', 'is_active'),
+        create_label="Yangi xizmat qo'shish",
+        empty_text="Hozircha xizmat sahifalari yo'q.",
+        ordering=('order', 'pk'),
+    ),
+    'project-pages': PanelResource(
+        slug='project-pages',
+        title='Loyiha sahifalari',
+        model=ProjectPage,
+        form_class=ProjectPageForm,
+        list_columns=('order', 'header_title_en', 'slug', 'is_active'),
+        create_label="Yangi loyiha qo'shish",
+        empty_text="Hozircha loyiha sahifalari yo'q.",
+        ordering=('order', 'pk'),
+    ),
+    'albums': PanelResource(
+        slug='albums',
+        title='Galereya albomlari',
+        model=Album,
+        form_class=AlbumForm,
+        list_columns=('title_uz', 'published_at', 'image_count'),
+        create_label="Yangi albom qo'shish",
+        empty_text="Hozircha galereya albomlari yo'q.",
+        ordering=('-published_at', '-pk'),
+    ),
+    'documents': PanelResource(
+        slug='documents',
+        title='Hujjatlar',
+        model=Document,
+        form_class=DocumentForm,
+        list_columns=('title_uz', 'category', 'published_at', 'file_extension'),
+        create_label="Yangi hujjat qo'shish",
+        empty_text="Hozircha hujjatlar yo'q.",
+        ordering=('-published_at', '-pk'),
+    ),
+    'menu-items': PanelResource(
+        slug='menu-items',
+        title='Sayt menyulari',
+        model=MenuItem,
+        form_class=MenuItemForm,
+        list_columns=('location', 'order', 'label_en', 'named_url', 'is_active'),
+        create_label="Yangi menyu bandi qo'shish",
+        empty_text="Hozircha menyu bandlari yo'q.",
+        ordering=('location', 'order', 'pk'),
+    ),
+    'page-seo': PanelResource(
+        slug='page-seo',
+        title='Sahifalar SEO sozlamalari',
+        model=PageSEO,
+        form_class=PageSEOForm,
+        list_columns=('label', 'route_name', 'is_indexed', 'sitemap_priority'),
+        create_label="Yangi SEO sahifa qo'shish",
+        empty_text="Hozircha SEO yozuvlari yo'q.",
+        ordering=('label',),
     ),
 }
 
@@ -252,6 +337,74 @@ SITE_CONTENT_SECTIONS = (
     ),
 )
 
+
+CONTENT_BLOCK_GUIDES = {
+    'service-pages': {
+        'list': {
+            'label': 'Qisqa afzallik',
+            'description': 'Asosiy matn ostida belgi bilan chiqadigan qisqa jumla.',
+            'appearance': 'Ikki ustunli ro‘yxat satri',
+            'fields': ['title'],
+        },
+        'cards': {
+            'label': 'Xususiyat kartasi',
+            'description': 'Alohida kartada ikonka, sarlavha va tushuntirish matni bilan ko‘rinadi.',
+            'appearance': 'Uch ustunli kartochka',
+            'fields': ['icon', 'title', 'description'],
+        },
+    },
+    'project-pages': {
+        'list': {
+            'label': 'Qisqa afzallik',
+            'description': 'Loyiha tavsifi ostida ikonka va qisqa sarlavha sifatida chiqadi.',
+            'appearance': 'Ikki ustunli ro‘yxat satri',
+            'fields': ['icon', 'title'],
+        },
+        'steps': {
+            'label': 'Jarayon bosqichi',
+            'description': 'Ishlab chiqarish jarayonining ketma-ket bosqichini ko‘rsatadi.',
+            'appearance': 'Raqamlangan jarayon kartasi',
+            'fields': ['icon', 'title', 'description'],
+        },
+        'metrics': {
+            'label': 'Raqamli ko‘rsatkich',
+            'description': 'Quvvat, hajm yoki boshqa muhim raqamni katta ko‘rinishda chiqaradi.',
+            'appearance': 'Katta raqam va uning nomi',
+            'fields': ['value', 'title'],
+        },
+        'products': {
+            'label': 'Mahsulot kartasi',
+            'description': 'Loyiha ishlab chiqaradigan mahsulot nomi va tavsifini ko‘rsatadi.',
+            'appearance': 'Sarlavha va tavsifli kartochka',
+            'fields': ['title', 'description'],
+        },
+        'logos': {
+            'label': 'Hamkor logotipi',
+            'description': 'Hamkor tashkilot logotipini loyihaning pastki qismida ko‘rsatadi.',
+            'appearance': 'Logotiplar qatori',
+            'fields': ['image', 'title'],
+        },
+    },
+}
+
+CONTENT_BLOCK_GUIDES['service-pages'] = {**CONTENT_BLOCK_GUIDES['project-pages'], **CONTENT_BLOCK_GUIDES['service-pages']}
+CONTENT_BLOCK_GUIDES['project-pages'] = {**CONTENT_BLOCK_GUIDES['service-pages'], **CONTENT_BLOCK_GUIDES['project-pages']}
+for guides in CONTENT_BLOCK_GUIDES.values():
+    guides['gallery'] = {'label': 'Galereya rasmi', 'description': 'Galereyaga rasm va uning nomini qo‘shing.', 'appearance': 'Rasmlar to‘plami', 'fields': ['image', 'title']}
+
+LEGACY_BLOCK_TYPE_MAP = {
+    'service-pages': {'list': 'highlight', 'cards': 'feature', 'steps': 'feature', 'metrics': 'feature', 'products': 'feature', 'logos': 'feature', 'gallery': 'feature', 'text': 'feature', 'image_text': 'feature', 'cta': 'feature'},
+    'project-pages': {
+        'list': 'highlight',
+        'cards': 'product',
+        'gallery': 'product', 'text': 'product', 'image_text': 'product', 'cta': 'product',
+        'steps': 'stage',
+        'metrics': 'metric',
+        'products': 'product',
+        'logos': 'partner',
+    },
+}
+
 SITE_CONTENT_SECTION_MAP = {section.slug: section for section in SITE_CONTENT_SECTIONS}
 
 
@@ -267,21 +420,63 @@ def panel_access_required(view_func):
     return wrapped
 
 
-def _panel_nav():
-    return [
-        {'title': 'Dashboard', 'url_name': 'panel_dashboard', 'active_key': 'dashboard'},
-        {'title': 'Sayt matnlari', 'url_name': 'panel_site_content', 'active_key': 'site-content'},
-        {'title': 'Management', 'url_name': 'panel_resource_list', 'slug': 'management', 'active_key': 'management'},
-        {'title': 'Leadership', 'url_name': 'panel_resource_list', 'slug': 'leadership', 'active_key': 'leadership'},
-        {'title': 'Vendor logolari', 'url_name': 'panel_resource_list', 'slug': 'partner-logos', 'active_key': 'partner-logos'},
-        {'title': 'Yangiliklar', 'url_name': 'panel_resource_list', 'slug': 'news', 'active_key': 'news'},
-        {'title': 'Murojaatlar', 'url_name': 'panel_submissions', 'active_key': 'submissions'},
+def _panel_nav(active=''):
+    groups = [
+        {
+            'title': 'Asosiy',
+            'icon': 'bi bi-house-door-fill',
+            'items': [
+                {'title': 'Boshqaruv markazi', 'icon': 'bi bi-grid-1x2-fill', 'url_name': 'panel_dashboard', 'active_key': 'dashboard'},
+                {'title': 'Murojaatlar', 'icon': 'bi bi-envelope-fill', 'url_name': 'panel_submissions', 'active_key': 'submissions'},
+            ],
+        },
+        {
+            'title': 'Sayt kontenti',
+            'icon': 'bi bi-file-text-fill',
+            'items': [
+                {'title': 'Bosh sahifa matnlari', 'icon': 'bi bi-card-text', 'url_name': 'panel_site_content', 'active_key': 'site-content'},
+                {'title': 'Yangiliklar', 'icon': 'bi bi-newspaper', 'url_name': 'panel_resource_list', 'slug': 'news', 'active_key': 'news'},
+                {'title': 'Xizmatlar', 'icon': 'bi bi-tools', 'url_name': 'panel_resource_list', 'slug': 'service-pages', 'active_key': 'service-pages'},
+                {'title': 'Loyihalar', 'icon': 'bi bi-kanban-fill', 'url_name': 'panel_resource_list', 'slug': 'project-pages', 'active_key': 'project-pages'},
+            ],
+        },
+        {
+            'title': 'Tashkilot',
+            'icon': 'bi bi-building-fill',
+            'items': [
+                {'title': 'Rahbariyat', 'icon': 'bi bi-person-badge-fill', 'url_name': 'panel_resource_list', 'slug': 'leadership', 'active_key': 'leadership'},
+                {'title': 'Boshqaruv jamoasi', 'icon': 'bi bi-people-fill', 'url_name': 'panel_resource_list', 'slug': 'management', 'active_key': 'management'},
+                {'title': 'Hamkorlar', 'icon': 'bi bi-images', 'url_name': 'panel_resource_list', 'slug': 'partner-logos', 'active_key': 'partner-logos'},
+            ],
+        },
+        {
+            'title': 'Media va fayllar',
+            'icon': 'bi bi-folder-fill',
+            'items': [
+                {'title': 'Galereya', 'icon': 'bi bi-camera-fill', 'url_name': 'panel_resource_list', 'slug': 'albums', 'active_key': 'albums'},
+                {'title': 'Hujjatlar', 'icon': 'bi bi-file-earmark-text-fill', 'url_name': 'panel_resource_list', 'slug': 'documents', 'active_key': 'documents'},
+            ],
+        },
+        {
+            'title': 'Sozlamalar',
+            'icon': 'bi bi-gear-fill',
+            'items': [
+                {'title': 'Umumiy sozlamalar', 'icon': 'bi bi-sliders', 'url_name': 'panel_site_settings', 'active_key': 'settings'},
+                {'title': 'Sayt menyulari', 'icon': 'bi bi-list-nested', 'url_name': 'panel_resource_list', 'slug': 'menu-items', 'active_key': 'menu-items'},
+                {'title': 'SEO sozlamalari', 'icon': 'bi bi-search', 'url_name': 'panel_resource_list', 'slug': 'page-seo', 'active_key': 'page-seo'},
+            ],
+        },
     ]
+    for index, group in enumerate(groups):
+        group['is_open'] = (active == 'dashboard' and index == 0) or any(
+            item['active_key'] == active for item in group['items']
+        )
+    return groups
 
 
 def _panel_base_context(active=None):
     return {
-        'panel_nav': _panel_nav(),
+        'panel_nav': _panel_nav(active or ''),
         'panel_active': active or '',
     }
 
@@ -359,7 +554,14 @@ def panel_login(request):
 
     if request.method == 'POST' and form.is_valid():
         login(request, form.get_user())
-        return redirect(request.GET.get('next') or 'panel_dashboard')
+        next_url = request.GET.get('next', '')
+        if next_url and url_has_allowed_host_and_scheme(
+            next_url,
+            allowed_hosts={request.get_host()},
+            require_https=request.is_secure(),
+        ):
+            return redirect(next_url)
+        return redirect('panel_dashboard')
 
     return render(request, 'panel/login.html', {'form': form})
 
@@ -374,36 +576,40 @@ def panel_logout(request):
 def panel_dashboard(request):
     context = {
         **_panel_base_context('dashboard'),
+        'quick_actions': [
+            {'title': "Yangilik qo'shish", 'description': 'Yangi xabar yoki press-reliz joylang.', 'icon': 'bi bi-plus-circle-fill', 'url': reverse('panel_resource_create', kwargs={'slug': 'news'})},
+            {'title': 'Albom yaratish', 'description': 'Galereyaga yangi rasmlar to‘plamini qo‘shing.', 'icon': 'bi bi-images', 'url': reverse('panel_resource_create', kwargs={'slug': 'albums'})},
+            {'title': 'Hujjat yuklash', 'description': 'Saytga yangi hujjat yoki hisobot yuklang.', 'icon': 'bi bi-file-earmark-arrow-up-fill', 'url': reverse('panel_resource_create', kwargs={'slug': 'documents'})},
+            {'title': 'Sayt matnlarini tahrirlash', 'description': 'Bosh sahifa va umumiy matnlarni yangilang.', 'icon': 'bi bi-pencil-square', 'url': reverse('panel_site_content')},
+        ],
         'cards': [
             {
-                'title': "Sayt matnlari",
+                'title': "Bosh sahifa bo'limlari",
                 'value': len(SITE_CONTENT_SECTIONS),
-                'description': "Sectionlar bo'yicha boshqariladigan sayt matnlari",
+                'description': "Tahrirlash mumkin bo'lgan matn bo'limlari",
+                'icon': 'bi bi-card-text',
                 'url': reverse('panel_site_content'),
-            },
-            {
-                'title': 'Management',
-                'value': Management.objects.count(),
-                'description': "Rahbariyat va boshqaruv ma'lumotlari",
-                'url': reverse('panel_resource_list', kwargs={'slug': 'management'}),
-            },
-            {
-                'title': 'Leadership',
-                'value': Leadership.objects.count(),
-                'description': 'Liderlik bo‘limi yozuvlari',
-                'url': reverse('panel_resource_list', kwargs={'slug': 'leadership'}),
             },
             {
                 'title': 'Yangiliklar',
                 'value': News.objects.count(),
                 'description': 'Saytdagi yangilik va press relizlar',
+                'icon': 'bi bi-newspaper',
                 'url': reverse('panel_resource_list', kwargs={'slug': 'news'}),
             },
             {
                 'title': 'Yangi murojaatlar',
                 'value': ContactSubmission.objects.filter(is_processed=False).count(),
                 'description': 'Ko‘rib chiqilmagan so‘rovlar',
+                'icon': 'bi bi-envelope-exclamation-fill',
                 'url': reverse('panel_submissions'),
+            },
+            {
+                'title': 'Jamoa a’zolari',
+                'value': Management.objects.count() + Leadership.objects.count(),
+                'description': 'Rahbariyat va boshqaruv jamoasi',
+                'icon': 'bi bi-people-fill',
+                'url': reverse('panel_resource_list', kwargs={'slug': 'leadership'}),
             },
         ],
         'recent_submissions': ContactSubmission.objects.all()[:5],
@@ -454,12 +660,195 @@ def _get_resource(slug):
     return resource
 
 
+def _page_formset_config(slug):
+    if slug == 'service-pages':
+        return ServicePageItemFormSet
+    if slug == 'project-pages':
+        return ProjectPageItemFormSet
+    if slug == 'albums':
+        return AlbumImageFormSet
+    return None
+
+
+def _page_section_formset_config(slug):
+    if slug == 'service-pages':
+        return ServicePageSectionFormSet
+    if slug == 'project-pages':
+        return ProjectPageSectionFormSet
+    return None
+
+
+def _save_section_page_formsets(page, resource_slug, section_formset, block_formset):
+    section_formset.instance = page
+    block_formset.instance = page
+    sections_by_client_key = {}
+    deleted_section_ids = set()
+    deleted_section_keys = set()
+
+    for section_form in section_formset.forms:
+        if not section_form.cleaned_data:
+            continue
+        if section_form.cleaned_data.get('DELETE'):
+            if section_form.instance.pk:
+                deleted_section_ids.add(section_form.instance.pk)
+            if section_form.cleaned_data.get('client_key'):
+                deleted_section_keys.add(section_form.cleaned_data['client_key'])
+            continue
+        section = section_form.save(commit=False)
+        if resource_slug == 'service-pages':
+            section.service = page
+        else:
+            section.project = page
+        section.save()
+        client_key = section_form.cleaned_data.get('client_key')
+        if client_key:
+            sections_by_client_key[client_key] = section
+
+    legacy_type_map = LEGACY_BLOCK_TYPE_MAP[resource_slug]
+    for block_form in block_formset.forms:
+        if not block_form.cleaned_data:
+            continue
+        block = block_form.instance
+        if block_form.cleaned_data.get('DELETE') or block.page_section_id in deleted_section_ids or block_form.cleaned_data.get('section_client_key') in deleted_section_keys:
+            if block.pk:
+                block.delete()
+            continue
+        block = block_form.save(commit=False)
+        client_key = block_form.cleaned_data.get('section_client_key')
+        if client_key:
+            block.page_section = sections_by_client_key[client_key]
+        block.section = legacy_type_map[block.page_section.section_type]
+        if resource_slug == 'service-pages':
+            block.service = page
+        else:
+            block.project = page
+        block.save()
+
+    for section_form in section_formset.forms:
+        if section_form.cleaned_data and section_form.cleaned_data.get('DELETE') and section_form.instance.pk:
+            section_form.instance.delete()
+
+
+def _content_page_form(request, resource, instance=None):
+    instance = instance or resource.model()
+    is_existing = bool(instance.pk)
+    form = resource.form_class(
+        request.POST or None,
+        request.FILES or None,
+        instance=instance,
+    )
+    formset_class = _page_formset_config(resource.slug)
+    section_formset_class = _page_section_formset_config(resource.slug)
+    formset = formset_class(
+        request.POST or None,
+        request.FILES or None,
+        instance=instance,
+        prefix='items',
+        form_kwargs={'page': instance} if section_formset_class else None,
+    )
+    section_formset = section_formset_class(
+        request.POST or None,
+        request.FILES or None,
+        instance=instance,
+        prefix='sections',
+    ) if section_formset_class else None
+
+    blocks_valid = formset.is_valid()
+    sections_valid = section_formset is None or section_formset.is_valid()
+    if blocks_valid and sections_valid and section_formset is not None:
+        keys = {section.cleaned_data.get('client_key') for section in section_formset.forms if section.cleaned_data}
+        for block in formset.forms:
+            if block.cleaned_data and not block.cleaned_data.get('DELETE'):
+                key = block.cleaned_data.get('section_client_key')
+                if key and key not in keys:
+                    block.add_error(None, 'Blok sectioni topilmadi. Sectionni qayta tanlang.')
+                    blocks_valid = False
+    formsets_are_valid = blocks_valid and sections_valid
+    if request.method == 'POST' and form.is_valid() and formsets_are_valid:
+        with transaction.atomic():
+            page = form.save()
+            if section_formset is not None:
+                _save_section_page_formsets(page, resource.slug, section_formset, formset)
+            else:
+                formset.instance = page
+                formset.save()
+        action = 'yangilandi' if is_existing else "qo'shildi"
+        messages.success(request, f"{resource.title} yozuvi {action}.")
+        return redirect('panel_resource_list', slug=resource.slug)
+
+    context = {
+        **_panel_base_context(resource.slug),
+        'resource': resource,
+        'form': form,
+        'formset': formset,
+        'section_formset': section_formset,
+        'page_title': f"{resource.title}: {'tahrirlash' if instance.pk else 'yangi yozuv'}",
+        'submit_label': 'Yangilash' if instance.pk else 'Saqlash',
+        'object': instance if instance.pk else None,
+        'formset_title': 'Albom rasmlari' if resource.slug == 'albums' else 'Sahifa ichki bloklari',
+        'formset_help': (
+            "Rasmlarni yuklang va ularning tartibini belgilang."
+            if resource.slug == 'albums'
+            else "Highlight, feature, jarayon, statistika va mahsulotlarni tartib bilan kiriting."
+        ),
+        'block_guides': CONTENT_BLOCK_GUIDES.get(resource.slug, {}),
+        'is_content_block_formset': resource.slug in CONTENT_BLOCK_GUIDES,
+        'legacy_block_type_map': LEGACY_BLOCK_TYPE_MAP.get(resource.slug, {}),
+    }
+    return render(request, 'panel/resource_form.html', context)
+
+
+@panel_access_required
+def site_settings_edit(request):
+    instance = SiteSettings.load()
+    form = SiteSettingsForm(request.POST or None, request.FILES or None, instance=instance)
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, 'Global sayt sozlamalari yangilandi.')
+        return redirect('panel_site_settings')
+
+    context = {
+        **_panel_base_context('settings'),
+        'form': form,
+        'settings_object': instance,
+    }
+    return render(request, 'panel/site_settings.html', context)
+
+
 @panel_access_required
 def resource_list(request, slug):
     if slug == 'site-content':
         return redirect('panel_site_content')
 
     resource = _get_resource(slug)
+    if slug == 'menu-items':
+        location = request.GET.get('location', 'navbar')
+        if location not in ('navbar', 'footer'):
+            location = 'navbar'
+        query = request.GET.get('q', '').strip()[:200]
+        roots = MenuItem.objects.filter(location=location, parent__isnull=True)
+        if query:
+            roots = roots.filter(
+                Q(label_uz__icontains=query) | Q(label_ru__icontains=query) | Q(label_en__icontains=query)
+                | Q(children__label_uz__icontains=query) | Q(children__label_ru__icontains=query)
+                | Q(children__label_en__icontains=query)
+            ).distinct()
+        roots = roots.order_by('order', 'pk').prefetch_related(Prefetch('children', queryset=MenuItem.objects.order_by('order', 'pk')))
+        paginator = Paginator(roots, 10)
+        page_obj = paginator.get_page(request.GET.get('page'))
+        params = request.GET.copy()
+        params['location'] = location
+        params.pop('page', None)
+        params.pop('q', None)
+        if query:
+            params['q'] = query
+        context = {
+            **_panel_base_context(slug), 'resource': resource, 'page_obj': page_obj,
+            'menu_location': location, 'menu_query': query,
+            'menu_query_string': params.urlencode(),
+            'page_range': paginator.get_elided_page_range(page_obj.number, on_each_side=1, on_ends=1),
+        }
+        return render(request, 'panel/menu_list.html', context)
     queryset = resource.model.objects.all().order_by(*resource.ordering)
     paginator = Paginator(queryset, 15)
     page_obj = paginator.get_page(request.GET.get('page'))
@@ -479,11 +868,18 @@ def resource_create(request, slug):
         return redirect('panel_site_content')
 
     resource = _get_resource(slug)
-    form = resource.form_class(request.POST or None, request.FILES or None)
+    if _page_formset_config(slug):
+        return _content_page_form(request, resource)
+    initial = {}
+    if slug == 'menu-items' and request.GET.get('location') in ('navbar', 'footer'):
+        initial['location'] = request.GET['location']
+    form = resource.form_class(request.POST or None, request.FILES or None, initial=initial)
 
     if request.method == 'POST' and form.is_valid():
-        form.save()
+        saved = form.save()
         messages.success(request, f"{resource.title} muvaffaqiyatli qo'shildi.")
+        if slug == 'menu-items':
+            return redirect(f"{reverse('panel_resource_list', kwargs={'slug': slug})}?location={saved.location}")
         return redirect('panel_resource_list', slug=slug)
 
     context = {
@@ -503,11 +899,15 @@ def resource_edit(request, slug, pk):
 
     resource = _get_resource(slug)
     instance = get_object_or_404(resource.model, pk=pk)
+    if _page_formset_config(slug):
+        return _content_page_form(request, resource, instance)
     form = resource.form_class(request.POST or None, request.FILES or None, instance=instance)
 
     if request.method == 'POST' and form.is_valid():
-        form.save()
+        saved = form.save()
         messages.success(request, f"{resource.title} yangilandi.")
+        if slug == 'menu-items':
+            return redirect(f"{reverse('panel_resource_list', kwargs={'slug': slug})}?location={saved.location}")
         return redirect('panel_resource_list', slug=slug)
 
     context = {
@@ -530,8 +930,11 @@ def resource_delete(request, slug, pk):
     instance = get_object_or_404(resource.model, pk=pk)
 
     if request.method == 'POST':
+        location = instance.location if slug == 'menu-items' else None
         instance.delete()
         messages.success(request, f"{resource.title} yozuvi o'chirildi.")
+        if location:
+            return redirect(f"{reverse('panel_resource_list', kwargs={'slug': slug})}?location={location}")
         return redirect('panel_resource_list', slug=slug)
 
     context = {

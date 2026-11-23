@@ -8,6 +8,7 @@ urlpatterns = [
     path('logout/', panel_views.panel_logout, name='panel_logout'),
     path('', panel_views.panel_dashboard, name='panel_dashboard'),
     path('site-content/', panel_views.site_content_sections, name='panel_site_content'),
+    path('settings/', panel_views.site_settings_edit, name='panel_site_settings'),
     path('site-content/section/<slug:section_slug>/', panel_views.site_content_section_edit, name='panel_site_content_section'),
     path('submissions/', panel_views.submission_list, name='panel_submissions'),
     path('submissions/<int:pk>/', panel_views.submission_detail, name='panel_submission_detail'),

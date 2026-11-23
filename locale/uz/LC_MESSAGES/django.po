@@ -2612,3 +2612,18 @@ msgstr ""
 #: .\venv\Lib\site-packages\django\views\templates\default_urlconf.html:236
 msgid "Connect, get help, or contribute"
 msgstr ""
+
+msgid "Search"
+msgstr "Qidiruv"
+
+msgid "Search the site"
+msgstr "Saytdan qidirish"
+
+msgid "Close"
+msgstr "Yopish"
+
+msgid "Enter at least two characters."
+msgstr "Kamida ikkita belgi kiriting."
+
+msgid "No results found."
+msgstr "Natija topilmadi."

@@ -618,7 +618,7 @@ def _news_lines(language, request, full_text=False, limit=20):
         lines += [f"### {heading}", ""]
 
         for item in articles:
-            url = _localized_url(request, language, "news_detail", args=[item.pk])
+            url = _localized_url(request, language, "news_detail_slug", args=[item.slug])
             lines.append(
                 f"- [{_flatten(item.get_title())}]({url}) — "
                 f"{item.published_at.isoformat()} — {item.get_category_display()}"
@@ -627,7 +627,7 @@ def _news_lines(language, request, full_text=False, limit=20):
 
         if full_text:
             for item in articles:
-                url = _localized_url(request, language, "news_detail", args=[item.pk])
+                url = _localized_url(request, language, "news_detail_slug", args=[item.slug])
                 lines += [
                     f"#### {_flatten(item.get_title())}",
                     "",

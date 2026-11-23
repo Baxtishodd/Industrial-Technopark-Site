@@ -4,47 +4,74 @@
 <head>
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
-    <title>{% block title %}Texnopark Panel{% endblock %}</title>
-    <link href="{% static 'img/favicon.ico' %}" rel="icon">
+    <title>{% block title %}Texnopark boshqaruv paneli{% endblock %}</title>
+    <link href="{% if site_settings and site_settings.favicon %}{{ site_settings.favicon.url }}{% else %}{% static 'img/favicon.ico' %}{% endif %}" rel="icon">
     <link href="{% static 'css/bootstrap.min.css' %}" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="{% static 'css/panel.css' %}" rel="stylesheet">
     {% block extra_head %}{% endblock %}
 </head>
 <body class="panel-body">
 <div class="panel-shell">
-    <aside class="panel-sidebar">
-        <div>
-            <a href="{% url 'panel_dashboard' %}" class="panel-brand">Texnopark Panel</a>
-            <p class="panel-subtitle">Sayt ma'lumotlarini boshqarish</p>
+    <aside class="panel-sidebar" id="panelSidebar">
+        <div class="panel-sidebar-heading">
+            <div>
+                <a href="{% url 'panel_dashboard' %}" class="panel-brand">Texnopark</a>
+                <p class="panel-subtitle">Sayt boshqaruvi</p>
+            </div>
+            <button type="button" class="panel-sidebar-close" data-sidebar-close aria-label="Menyuni yopish"><i class="bi bi-x-lg"></i></button>
         </div>
 
         <nav class="panel-nav">
-            {% for item in panel_nav %}
-                {% if item.slug %}
-                    <a href="{% url item.url_name item.slug %}" class="panel-nav-link {% if panel_active == item.active_key %}active{% endif %}">
-                        {{ item.title }}
-                    </a>
-                {% else %}
-                    <a href="{% url item.url_name %}" class="panel-nav-link {% if panel_active == item.active_key %}active{% endif %}">
-                        {{ item.title }}
-                    </a>
-                {% endif %}
+            {% for group in panel_nav %}
+                <details class="panel-nav-group" {% if group.is_open %}open{% endif %}>
+                    <summary class="panel-nav-group-title">
+                        <span><i class="{{ group.icon }}" aria-hidden="true"></i>{{ group.title }}</span>
+                        <i class="bi bi-chevron-down panel-nav-chevron" aria-hidden="true"></i>
+                    </summary>
+                    <div class="panel-nav-group-items">
+                        {% for item in group.items %}
+                            {% if item.slug %}
+                                <a href="{% url item.url_name item.slug %}" class="panel-nav-link {% if panel_active == item.active_key %}active{% endif %}">
+                                    <i class="{{ item.icon }} panel-nav-icon" aria-hidden="true"></i>
+                                    {{ item.title }}
+                                </a>
+                            {% else %}
+                                <a href="{% url item.url_name %}" class="panel-nav-link {% if panel_active == item.active_key %}active{% endif %}">
+                                    <i class="{{ item.icon }} panel-nav-icon" aria-hidden="true"></i>
+                                    {{ item.title }}
+                                </a>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </details>
             {% endfor %}
         </nav>
 
         <div class="panel-sidebar-footer">
             <div class="small text-white-50 mb-2">{{ request.user.username }}</div>
-            <a href="{% url 'panel_logout' %}" class="btn btn-outline-light btn-sm w-100">Chiqish</a>
+            <a href="{% url 'panel_logout' %}" class="btn btn-outline-light btn-sm w-100"><i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Chiqish</a>
         </div>
     </aside>
 
     <main class="panel-main">
+        <div class="panel-mobile-bar">
+            <button type="button" class="btn btn-light panel-menu-button" data-sidebar-open><i class="bi bi-list me-2"></i>Menyu</button>
+            <a href="{% url 'home' %}" class="btn btn-light"><i class="bi bi-box-arrow-up-right me-2"></i>Sayt</a>
+        </div>
+        {% if panel_active != 'dashboard' %}
+            <nav class="panel-breadcrumb" aria-label="Sahifa yo‘li">
+                <a href="{% url 'panel_dashboard' %}">Boshqaruv markazi</a>
+                <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                <span>{% block page_title_text %}Joriy bo‘lim{% endblock %}</span>
+            </nav>
+        {% endif %}
         <header class="panel-header">
             <div>
                 <h1 class="panel-page-title">{% block page_title %}Panel{% endblock %}</h1>
                 <p class="panel-page-subtitle">{% block page_subtitle %}Boshqaruv sahifasi{% endblock %}</p>
             </div>
-            <a href="{% url 'home' %}" class="btn btn-light">Saytni ochish</a>
+            <a href="{% url 'home' %}" class="btn btn-light"><i class="bi bi-box-arrow-up-right me-2" aria-hidden="true"></i>Saytni ochish</a>
         </header>
 
         {% if messages %}
@@ -58,5 +85,30 @@
         {% block panel_content %}{% endblock %}
     </main>
 </div>
+<div class="panel-sidebar-backdrop" data-sidebar-close></div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const body = document.body;
+    document.querySelectorAll('[data-sidebar-open]').forEach(function (button) {
+        button.addEventListener('click', function () { body.classList.add('panel-sidebar-open'); });
+    });
+    document.querySelectorAll('[data-sidebar-close]').forEach(function (button) {
+        button.addEventListener('click', function () { body.classList.remove('panel-sidebar-open'); });
+    });
+
+    document.querySelectorAll('form').forEach(function (form) {
+        let changed = false;
+        form.addEventListener('change', function () { changed = true; });
+        form.addEventListener('input', function () { changed = true; });
+        form.addEventListener('submit', function () { changed = false; });
+        window.addEventListener('beforeunload', function (event) {
+            if (!changed) return;
+            event.preventDefault();
+            event.returnValue = '';
+        });
+    });
+});
+</script>
+{% block extra_scripts %}{% endblock %}
 </body>
 </html>

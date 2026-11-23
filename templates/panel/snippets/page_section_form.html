@@ -1,0 +1,37 @@
+<article class="panel-section-editor" data-section-form data-section-id="{% if section_form.instance.pk %}{{ section_form.instance.pk }}{% endif %}" data-section-key="{% if section_form.instance.pk %}id:{{ section_form.instance.pk }}{% endif %}">
+    {% for hidden in section_form.hidden_fields %}{{ hidden }}{% endfor %}
+    <header class="panel-section-editor-header">
+        <div class="panel-editor-title"><span class="panel-drag-handle" data-section-drag title="Sudrab tartiblang"><i class="bi bi-grip-vertical"></i></span><div><span class="panel-block-number">SECTION <span data-section-number>{{ section_number }}</span></span><h3 data-section-heading>{{ section_form.instance.internal_name|default:'Yangi section' }}</h3></div></div>
+        <div class="panel-block-header-actions">
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-section-collapse><i class="bi bi-chevron-up"></i></button>
+            <button type="button" class="btn btn-sm btn-outline-danger" data-section-delete><i class="bi bi-trash me-1"></i>Sectionni olib tashlash</button>
+        </div>
+    </header>
+    <div class="panel-section-editor-body">
+        {% if not section_form.instance.pk %}<div class="alert alert-info py-2">Yangi section ichiga bloklarni hoziroq qo‘shishingiz mumkin. Hammasi birga saqlanadi.</div>{% endif %}
+        <div class="panel-block-language-tabs" role="tablist">
+            <button type="button" class="active" data-section-language="uz">O‘zbekcha</button>
+            <button type="button" data-section-language="ru">Русский</button>
+            <button type="button" data-section-language="en">English</button>
+        </div>
+        <div class="panel-form-grid panel-section-fields">
+            {% for field in section_form.visible_fields %}
+                {% if field.name != 'DELETE' %}
+                    <div class="panel-field {% if field.field.widget.input_type == 'textarea' %}panel-field-full{% endif %}" data-section-field="{{ field.name }}">
+                        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="panel-required">*</span>{% endif %}</label>
+                        {{ field }}
+                        {% if field.help_text %}<div class="panel-help">{{ field.help_text }}</div>{% endif %}
+                        {% if field.errors %}<div class="form-error">{{ field.errors|join:', ' }}</div>{% endif %}
+                    </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+        {% if not section_form.type_locked %}<div class="panel-section-type-cards" data-type-cards></div>{% endif %}
+        <div class="panel-section-block-area">
+            <div class="panel-section-block-heading"><div><h4>Section ichidagi bloklar</h4><p>Bloklarni sudrab tartiblashingiz mumkin.</p></div><button type="button" class="btn btn-primary btn-sm" data-add-block-for-section><i class="bi bi-plus-lg me-1"></i>Blok qo‘shish</button></div>
+            <div class="panel-section-block-list" data-section-block-list></div>
+            <div class="panel-section-no-blocks" data-section-no-blocks><i class="bi bi-inboxes"></i><span>Bu sectionda hali blok yo‘q.</span></div>
+        </div>
+    </div>
+    <span class="panel-delete-input" data-section-delete-field>{{ section_form.DELETE }}</span>
+</article>

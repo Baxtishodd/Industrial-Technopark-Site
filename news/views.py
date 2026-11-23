@@ -1,4 +1,4 @@
-from django.shortcuts import render, get_object_or_404
+from django.shortcuts import render, get_object_or_404, redirect
 from django.urls import reverse
 from django.utils.translation import gettext as _
 
@@ -22,13 +22,24 @@ def news_list(request):
 
 def news_detail(request, pk):
     news = get_object_or_404(News, pk=pk)
+    return redirect(news.get_absolute_url(), permanent=True)
+
+
+def news_detail_slug(request, slug):
+    from core.slugs import resolve_reserved_page
+    from django.http import Http404
+    news = resolve_reserved_page(News, 'news', slug)
+    if news is None:
+        raise Http404()
+    if news.slug != slug:
+        return redirect(news.get_absolute_url(), permanent=True)
     news.views += 1
     news.save(update_fields=['views'])
 
     seo = build_seo(
         request,
-        title=news.get_title(),
-        description=news.get_body(),
+        title=news.get_seo_title(),
+        description=news.get_seo_description(),
         image=news.image.url if news.image else "",
         og_type="article",
         page_type="ItemPage",

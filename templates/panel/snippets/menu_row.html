@@ -1,0 +1,10 @@
+<div class="panel-menu-entry {% if child %}panel-menu-entry-child{% endif %}">
+    <div class="panel-menu-entry-main">
+        <span class="panel-menu-entry-icon" aria-hidden="true"><i class="bi {% if child %}bi-arrow-return-right{% elif item.children.all %}bi-folder2-open{% else %}bi-link-45deg{% endif %}"></i></span>
+        <div class="panel-menu-entry-text"><strong>{{ item.label_uz|default:item.label_en|default:item.label_ru }}</strong><span>{% if item.external_url %}Qo‘lda kiritilgan havola{% elif item.named_url %}Saytdagi sahifa{% else %}Ochiladigan menyu{% endif %} <span aria-hidden="true">·</span> Tartib: {{ item.order }}</span></div>
+    </div>
+    <div class="panel-menu-entry-end">
+        {% if item.is_active %}<span class="panel-menu-status is-active">Faol</span>{% else %}<span class="panel-menu-status">Yashirilgan</span>{% endif %}
+        <div class="panel-menu-entry-actions"><a href="{% url 'panel_resource_edit' 'menu-items' item.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil" aria-hidden="true"></i> Tahrirlash</a><a href="{% url 'panel_resource_delete' 'menu-items' item.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash" aria-hidden="true"></i> O‘chirish</a></div>
+    </div>
+</div>

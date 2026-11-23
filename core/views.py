@@ -1,10 +1,18 @@
 import requests
+import hashlib
 from django.conf import settings
+from django.core.cache import cache
 from django.contrib import messages
-from django.shortcuts import redirect, render
+from django.db.models import Q
+from django.shortcuts import get_object_or_404, redirect, render
+from django.templatetags.static import static
+from django.urls import NoReverseMatch, reverse
 
 from contact.models import ContactSubmission
-from core.models import Leadership, Management, PartnerLogo
+from contact.forms import ContactInquiryForm
+from core.models import Leadership, Management, PartnerLogo, ProjectPage, ServicePage
+from core.seo import build_seo
+from news.models import Album, Document, News
 
 
 def _send_telegram(text: str) -> tuple[bool, str]:
@@ -37,14 +45,26 @@ def _build_message(name, email, phone, message):
 
 
 def _handle_submission(request, source, redirect_name):
-    name = request.POST.get("name", "").strip()
-    email = request.POST.get("email", "").strip()
-    phone = request.POST.get("phone", "").strip()
-    message = request.POST.get("message", "").strip()
-
-    if not name or not message:
-        messages.error(request, "Name and message are required.")
+    form = ContactInquiryForm(request.POST)
+    if not form.is_valid():
+        for field_errors in form.errors.values():
+            for error in field_errors:
+                messages.error(request, error)
         return redirect(redirect_name)
+
+    remote_addr = request.META.get('REMOTE_ADDR', 'unknown')
+    identity = hashlib.sha256(f'{settings.SECRET_KEY}:{remote_addr}:{source}'.encode()).hexdigest()
+    throttle_key = f'contact-rate:{identity}'
+    request_count = cache.get(throttle_key, 0)
+    if request_count >= 5:
+        messages.error(request, 'Too many requests. Please try again in 10 minutes.')
+        return redirect(redirect_name)
+    cache.set(throttle_key, request_count + 1, 600)
+
+    name = form.cleaned_data['name']
+    email = form.cleaned_data.get('email', '')
+    phone = form.cleaned_data.get('phone', '')
+    message = form.cleaned_data['message']
 
     telegram_sent, telegram_error = _send_telegram(_build_message(name, email, phone, message))
     ContactSubmission.objects.create(
@@ -76,44 +96,144 @@ def home(request):
     return render(request, 'core/home.html', {'partner_logos': partner_logos})
 
 
+def _content_page_cta_url(page):
+    if not page.cta_url:
+        return ''
+    if page.cta_url.startswith(('/', 'http://', 'https://', '#')):
+        return page.cta_url
+    try:
+        return reverse(page.cta_url)
+    except NoReverseMatch:
+        return page.cta_url
+
+
+def _content_page_context(request, page, page_type):
+    active_items = page.items.filter(is_active=True)
+    page_sections = list(page.sections.filter(is_active=True).prefetch_related('blocks'))
+    for section in page_sections:
+        section.visible_blocks = [block for block in section.blocks.all() if block.is_active]
+    context = {
+        'page': page,
+        'page_sections': page_sections,
+        'highlights': active_items.filter(section='highlight'),
+        'features': active_items.filter(section='feature'),
+        'stages': active_items.filter(section='stage'),
+        'metrics': active_items.filter(section='metric'),
+        'products': active_items.filter(section='product'),
+        'partners': active_items.filter(section='partner'),
+        'cta_url': _content_page_cta_url(page),
+    }
+    image = page.image.url if page.image else (static(page.legacy_image) if page.legacy_image else '')
+    context['seo'] = build_seo(
+        request,
+        title=page.get_seo_title(),
+        description=page.get_seo_description(),
+        image=image,
+        page_type='Service' if page_type == 'service' else 'ItemPage',
+    )
+    return context
+
+
+def service_detail(request, slug):
+    from .slugs import resolve_reserved_page
+    page = resolve_reserved_page(ServicePage, 'service', slug, active_only=True)
+    if page is None:
+        from django.http import Http404
+        raise Http404()
+    if page.slug != slug:
+        return redirect('service_detail', slug=page.slug, permanent=True)
+    return render(
+        request,
+        'services/service_detail.html',
+        _content_page_context(request, page, 'service'),
+    )
+
+
+def project_detail(request, slug):
+    from .slugs import resolve_reserved_page
+    page = resolve_reserved_page(ProjectPage, 'project', slug, active_only=True)
+    if page is None:
+        from django.http import Http404
+        raise Http404()
+    if page.slug != slug:
+        return redirect('project_detail', slug=page.slug, permanent=True)
+    return render(
+        request,
+        'projects/project_detail.html',
+        _content_page_context(request, page, 'project'),
+    )
+
+
+SERVICE_URL_NAMES = {
+    'electric-power': 'electric_power', 'security': 'security',
+    'hot-water': 'hot_water', 'steam-supply': 'steam_supply', 'gas-supply': 'gas_supply',
+}
+PROJECT_URL_NAMES = {
+    'dyeing-finishing': 'dyeing_finishing', 'flour-production': 'flour_production',
+    'power-generation': 'power_generation', 'garment-manufacturing': 'garment_manufacturing',
+    'oil-production': 'oil_production',
+}
+
+
+def search(request):
+    query = request.GET.get('q', '').strip()[:100]
+    results = []
+    if len(query) >= 2:
+        title_filter = Q(title_uz__icontains=query) | Q(title_ru__icontains=query) | Q(title_en__icontains=query)
+        page_filter = title_filter | Q(header_title_uz__icontains=query) | Q(header_title_ru__icontains=query) | Q(header_title_en__icontains=query)
+        for item in News.objects.filter(title_filter)[:10]:
+            results.append({'type': 'news', 'title': item.get_title(), 'url': item.get_absolute_url()})
+        for item in ServicePage.objects.filter(page_filter, is_active=True)[:10]:
+            results.append({'type': 'service', 'title': item.get_header_title(), 'url': reverse('service_detail', kwargs={'slug': item.slug})})
+        for item in ProjectPage.objects.filter(page_filter, is_active=True)[:10]:
+            results.append({'type': 'project', 'title': item.get_header_title(), 'url': reverse('project_detail', kwargs={'slug': item.slug})})
+        for item in Album.objects.filter(title_filter)[:10]:
+            results.append({'type': 'gallery', 'title': item.get_title(), 'url': reverse('gallery_detail', args=[item.pk])})
+        for item in Document.objects.filter(title_filter)[:10]:
+            results.append({'type': 'document', 'title': item.get_title(), 'url': item.file.url})
+
+    seo = build_seo(request, title='Search', description='Search results', robots='noindex,follow')
+    return render(request, 'core/search_results.html', {'query': query, 'results': results, 'seo': seo})
+
+
 def electric_power(request):
-    return render(request, 'services/electric_power.html')
+    return redirect('service_detail', slug='electric-power', permanent=True)
 
 
 def security(request):
-    return render(request, 'services/security.html')
+    return redirect('service_detail', slug='security', permanent=True)
 
 
 def hot_water(request):
-    return render(request, 'services/hot_water.html')
+    return redirect('service_detail', slug='hot-water', permanent=True)
 
 
 def steam_supply(request):
-    return render(request, 'services/steam_supply.html')
+    return redirect('service_detail', slug='steam-supply', permanent=True)
 
 
 def gas_supply(request):
-    return render(request, 'services/gas_supply.html')
+    return redirect('service_detail', slug='gas-supply', permanent=True)
 
 
 def dyeing_finishing(request):
-    return render(request, 'projects/dyeing_finishing.html')
+    return redirect('project_detail', slug='dyeing-finishing', permanent=True)
 
 
 def flour_production(request):
-    return render(request, 'projects/flour_production.html')
+    return redirect('project_detail', slug='flour-production', permanent=True)
 
 
 def power_generation(request):
-    return render(request, 'projects/power_generation.html')
+    return redirect('project_detail', slug='power-generation', permanent=True)
 
 
 def garment_manufacturing(request):
-    return render(request, 'projects/garment_manufacturing.html')
+    return redirect('project_detail', slug='garment-manufacturing', permanent=True)
 
 
 def oil_production(request):
-    return render(request, 'projects/oil_production.html')
+    return redirect('project_detail', slug='oil-production', permanent=True)
 
 
 def location(request):

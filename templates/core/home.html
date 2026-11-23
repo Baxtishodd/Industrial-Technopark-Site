@@ -24,7 +24,7 @@
     <div id="header-carousel" class="carousel slide carousel-fade" data-bs-ride="carousel">
         <div class="carousel-inner">
             <div class="carousel-item active">
-                <img class="w-100" src="{% static 'img/img.png' %}" alt="{{ site_content.home_hero_title }}" fetchpriority="high">
+                <img class="w-100" src="{% if site_settings and site_settings.hero_image %}{{ site_settings.hero_image.url }}{% else %}{% static 'img/img.webp' %}{% endif %}" alt="{{ site_content.home_hero_title }}" fetchpriority="high">
                 <div class="carousel-caption d-flex flex-column align-items-center justify-content-center">
                     <div class="p-3" style="max-width: 900px;">
                         <h5 class="text-white text-uppercase mb-3 animated slideInDown">{{ site_content.home_hero_badge }}</h5>
@@ -51,25 +51,6 @@
 </div>
 
 <!-- Navbar & Carousel End -->
-
-
-<!-- Full Screen Search Start -->
-<div class="modal fade" id="searchModal" tabindex="-1">
-    <div class="modal-dialog modal-fullscreen">
-        <div class="modal-content" style="background: rgba(9, 30, 62, .7);">
-            <div class="modal-header border-0">
-                <button type="button" class="btn bg-white btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body d-flex align-items-center justify-content-center">
-                <div class="input-group" style="max-width: 600px;">
-                    <input type="text" class="form-control bg-transparent border-primary p-3" placeholder="Type search keyword">
-                    <button class="btn btn-primary px-4"><i class="bi bi-search"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-<!-- Full Screen Search End -->
 
 
 <!-- Facts Start -->
@@ -160,7 +141,7 @@
             </div>
             <div class="col-lg-5" style="min-height: 500px;">
                 <div class="position-relative h-100">
-                    <img class="position-absolute w-100 h-100 rounded wow zoomIn" data-wow-delay="0.9s" src="{% static 'img/about.jpg' %}" alt="{{ site_content.global_site_name }}" loading="lazy" style="object-fit: cover;">
+                    <img class="position-absolute w-100 h-100 rounded wow zoomIn" data-wow-delay="0.9s" src="{% if site_settings and site_settings.about_image %}{{ site_settings.about_image.url }}{% else %}{% static 'img/about.jpg' %}{% endif %}" alt="{{ site_content.global_site_name }}" loading="lazy" style="object-fit: cover;">
                 </div>
             </div>
         </div>
@@ -366,6 +347,7 @@
                 <div class="bg-primary rounded h-100 d-flex align-items-center p-5 wow zoomIn" data-wow-delay="0.9s">
                     <form method="POST">
                         {% csrf_token %}
+                        <input type="text" name="website" value="" tabindex="-1" autocomplete="off" class="d-none" aria-hidden="true">
 
                         <div class="row g-3">
 

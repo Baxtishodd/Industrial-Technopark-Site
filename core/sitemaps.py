@@ -2,6 +2,7 @@ from django.contrib.sitemaps import Sitemap
 from django.urls import reverse
 
 from news.models import Album, News
+from core.models import ServicePage, ProjectPage
 
 
 # ── lastmod for static pages ──────────────────────────────────────────────────
@@ -71,16 +72,6 @@ class I18nSitemap(Sitemap):
 class StaticViewSitemap(I18nSitemap):
     route_names = (
         "home",
-        "electric_power",
-        "security",
-        "hot_water",
-        "steam_supply",
-        "gas_supply",
-        "dyeing_finishing",
-        "flour_production",
-        "power_generation",
-        "garment_manufacturing",
-        "oil_production",
         "location",
         "feedback",
         "management",
@@ -122,7 +113,7 @@ class NewsSitemap(ModelSitemap):
         return News.objects.all()
 
     def get_location(self, obj):
-        return reverse("news_detail", args=[obj.pk])
+        return obj.get_absolute_url()
 
     def location(self, obj):
         return self.get_location(obj)
@@ -132,6 +123,15 @@ class NewsSitemap(ModelSitemap):
 
     def get_lastmod(self, obj):
         return obj.published_at
+
+
+class ContentPageSitemap(I18nSitemap):
+    def items(self):
+        return list(ServicePage.objects.filter(is_active=True)) + list(ProjectPage.objects.filter(is_active=True))
+
+    def location(self, obj):
+        route = 'service_detail' if isinstance(obj, ServicePage) else 'project_detail'
+        return reverse(route, kwargs={'slug': obj.slug})
 
 
 class GallerySitemap(ModelSitemap):
@@ -162,5 +162,6 @@ class GallerySitemap(ModelSitemap):
 sitemaps = {
     "pages": StaticViewSitemap,
     "news": NewsSitemap,
+    "content_pages": ContentPageSitemap,
     "gallery": GallerySitemap,
 }

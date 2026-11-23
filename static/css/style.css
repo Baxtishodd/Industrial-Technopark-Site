@@ -493,7 +493,7 @@ h6,
 
 .hero-section {
     background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)),
-                url("../img/electric_zone.png");
+                url("../img/electric_zone.webp");
     background-position: center;
     background-size: cover;
     height: 400px;
@@ -501,56 +501,56 @@ h6,
 
 .power-header {
     background: linear-gradient(rgba(9, 30, 62, .7), rgba(9, 30, 62, .7)),
-    url(../img/electric_zone.png) center center no-repeat;
+    url(../img/electric_zone.webp) center center no-repeat;
     background-size: cover;
 }
 
 .security-header {
     background: linear-gradient(rgba(160, 181, 214, .67), rgba(9, 30, 62, .7)),
-    url(../img/sec1.png) center center no-repeat;
+    url(../img/sec1.webp) center center no-repeat;
     background-size: cover;
 }
 
 .gas-header {
     background: linear-gradient(rgba(9, 30, 62, .7), rgba(9, 30, 62, .7)),
-    url(../img/gas_suply.png) center center no-repeat;
+    url(../img/gas_suply.webp) center center no-repeat;
     background-size: cover;
 }
 
 .water-header {
     background: linear-gradient(rgba(9, 30, 62, .7), rgba(9, 30, 62, .7)),
-    url(../img/hot-water.png) center center no-repeat;
+    url(../img/hot-water.webp) center center no-repeat;
     background-size: cover;
 }
 
 .steam-header {
     background: linear-gradient(rgba(9, 30, 62, .7), rgba(9, 30, 62, .7)),
-    url(../img/steam-supply.png) center center no-repeat;
+    url(../img/steam-supply.webp) center center no-repeat;
     background-size: cover;
 }
 .dyeing-header {
     background: linear-gradient(rgba(9, 30, 62, .7), rgba(9, 30, 62, .7)),
-    url(../img/projects/dyeing2.png) center center no-repeat;
+    url(../img/projects/dyeing2.webp) center center no-repeat;
     background-size: cover;
 }
 .flour-header {
     background: linear-gradient(rgba(9, 30, 62, .7), rgba(9, 30, 62, .7)),
-    url(../img/projects/flourp.png) center center no-repeat;
+    url(../img/projects/flourp.webp) center center no-repeat;
     background-size: cover;
 }
 .kosonf-header {
     background: linear-gradient(rgba(9, 30, 62, .7), rgba(9, 30, 62, .7)),
-    url(../img/projects/kosonf1.png) center center no-repeat;
+    url(../img/projects/kosonf1.webp) center center no-repeat;
     background-size: cover;
 }
 .oil-header {
     background: linear-gradient(rgba(9, 30, 62, .7), rgba(9, 30, 62, .7)),
-    url(../img/projects/oilp.png) center center no-repeat;
+    url(../img/projects/oilp.webp) center center no-repeat;
     background-size: cover;
 }
 .location-header {
     background: linear-gradient(rgba(160, 181, 214, .67), rgba(9, 30, 62, .7)),
-    url(../img/img.png) bottom center no-repeat;
+    url(../img/img.webp) bottom center no-repeat;
     background-size: cover;
 }
 .process-line {
