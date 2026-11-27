@@ -45,6 +45,62 @@ class TranslatableContentMixin(models.Model):
         return ""
 
 
+class InvestmentOpportunity(TranslatableContentMixin):
+    class Status(models.TextChoices):
+        AVAILABLE = 'available', 'Mavjud'
+        NEGOTIATING = 'negotiating', 'Muzokarada'
+        OCCUPIED = 'occupied', 'Band'
+
+    title_uz = models.CharField(max_length=255)
+    title_ru = models.CharField(max_length=255)
+    title_en = models.CharField(max_length=255)
+    description_uz = models.TextField(blank=True)
+    description_ru = models.TextField(blank=True)
+    description_en = models.TextField(blank=True)
+    location_uz = models.CharField(max_length=255, blank=True)
+    location_ru = models.CharField(max_length=255, blank=True)
+    location_en = models.CharField(max_length=255, blank=True)
+    infrastructure_uz = models.TextField(blank=True)
+    infrastructure_ru = models.TextField(blank=True)
+    infrastructure_en = models.TextField(blank=True)
+    area = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    image = models.ImageField(upload_to='investment/%Y/%m/', validators=IMAGE_VALIDATORS, blank=True)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.AVAILABLE)
+    is_active = models.BooleanField(default=False)
+    order = models.PositiveIntegerField(default=0)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['order', '-pk']
+
+    def __str__(self):
+        return self.title_uz
+
+    def get_title(self):
+        return self.translated_value('title')
+
+    def get_description(self):
+        return self.translated_value('description')
+
+    def get_location(self):
+        return self.translated_value('location')
+
+    def get_infrastructure(self):
+        return self.translated_value('infrastructure')
+
+    def get_absolute_url(self):
+        return reverse('investment_detail', kwargs={'pk': self.pk})
+
+
+class InvestmentImage(models.Model):
+    opportunity = models.ForeignKey(InvestmentOpportunity, on_delete=models.CASCADE, related_name='images')
+    image = models.ImageField(upload_to='investment/gallery/%Y/%m/', validators=IMAGE_VALIDATORS)
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ['order', 'pk']
+
+
 def management_upload_path(instance, filename):
     ext = filename.split('.')[-1]
     today = datetime.now().strftime("%Y/%m/%d")

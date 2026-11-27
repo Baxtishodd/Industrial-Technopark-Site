@@ -1,22 +1,89 @@
+from django.core.paginator import Paginator
 from django.shortcuts import render, get_object_or_404, redirect
 from django.urls import reverse
 from django.utils.translation import gettext as _
+from urllib.parse import urlencode
 
-from core.seo import build_article_schema, build_seo
+from core.seo import build_article_schema, build_default_seo, build_seo
 from .models import News, NewsCategory, Album, Document, DocumentCategory
+
+
+def _paginate(request, queryset, per_page, category=''):
+    paginator = Paginator(queryset, per_page)
+    page_obj = paginator.get_page(request.GET.get('page'))
+
+    page_links = []
+    for number in paginator.get_elided_page_range(page_obj.number):
+        if isinstance(number, int):
+            params = {}
+            if category:
+                params['category'] = category
+            if number > 1:
+                params['page'] = number
+            query = urlencode(params)
+            url = f"{request.path}?{query}" if query else request.path
+            page_links.append({
+                'number': number,
+                'url': url,
+                'current': number == page_obj.number,
+                'ellipsis': False,
+            })
+        else:
+            page_links.append({'ellipsis': True})
+
+    def page_url(number):
+        params = {}
+        if category:
+            params['category'] = category
+        if number > 1:
+            params['page'] = number
+        query = urlencode(params)
+        return f"{request.path}?{query}" if query else request.path
+
+    # Give each paginated/filter view its own canonical URL instead of
+    # canonicalizing every page back to the collection's first page.
+    seo = build_default_seo(request)
+    canonical_params = {}
+    if category:
+        canonical_params['category'] = category
+    if page_obj.number > 1:
+        canonical_params['page'] = page_obj.number
+    canonical_query = urlencode(canonical_params)
+    canonical_path = f"{request.path}?{canonical_query}" if canonical_query else request.path
+    seo['canonical_url'] = request.build_absolute_uri(canonical_path)
+    if canonical_query:
+        seo['alternate_urls'] = {
+            language: f"{url}?{canonical_query}"
+            for language, url in seo['alternate_urls'].items()
+        }
+        seo['x_default_url'] = f"{seo['x_default_url']}?{canonical_query}"
+
+    return {
+        'page_obj': page_obj,
+        'paginator': paginator,
+        'page_links': page_links,
+        'previous_url': page_url(page_obj.previous_page_number()) if page_obj.has_previous() else '',
+        'next_url': page_url(page_obj.next_page_number()) if page_obj.has_next() else '',
+        'default_seo': seo,
+    }
 
 
 def news_list(request):
     category = request.GET.get('category', '')
-    news_qs = News.objects.all()
+    if category not in NewsCategory.values:
+        category = ''
 
-    if category and category in NewsCategory.values:
+    news_qs = News.objects.all().order_by('-published_at', '-pk')
+
+    if category:
         news_qs = news_qs.filter(category=category)
 
+    pagination = _paginate(request, news_qs, 9, category)
     return render(request, 'news/news_list.html', {
-        'news_list': news_qs,
+        'news_list': pagination['page_obj'].object_list,
         'categories': NewsCategory.choices,
         'active_category': category,
+        **pagination,
     })
 
 
@@ -101,13 +168,18 @@ def gallery_detail(request, pk):
 
 def document_list(request):
     category = request.GET.get('category', '')
-    docs = Document.objects.all()
+    if category not in DocumentCategory.values:
+        category = ''
 
-    if category and category in DocumentCategory.values:
+    docs = Document.objects.all().order_by('-published_at', '-pk')
+
+    if category:
         docs = docs.filter(category=category)
 
+    pagination = _paginate(request, docs, 10, category)
     return render(request, 'news/document_list.html', {
-        'documents': docs,
+        'documents': pagination['page_obj'].object_list,
         'categories': DocumentCategory.choices,
         'active_category': category,
+        **pagination,
     })

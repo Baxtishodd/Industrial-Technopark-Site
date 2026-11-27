@@ -410,6 +410,14 @@
 
 
 <!-- Vendor Start -->
+{% if featured_opportunities %}
+{% get_current_language as LANGUAGE_CODE %}
+<section class="container py-5">
+    <h2 class="text-center mb-4">{% if LANGUAGE_CODE == 'uz' %}Investitsiya imkoniyatlari{% elif LANGUAGE_CODE == 'ru' %}Инвестиционные возможности{% else %}Investment Opportunities{% endif %}</h2>
+    <div class="row g-4">{% for item in featured_opportunities %}{% include 'investment/card.html' %}{% endfor %}</div>
+    <div class="text-center mt-4"><a class="btn btn-primary" href="{% url 'investment_list' %}">{% if LANGUAGE_CODE == 'uz' %}Barcha obyektlar{% elif LANGUAGE_CODE == 'ru' %}Все объекты{% else %}View all opportunities{% endif %}</a></div>
+</section>
+{% endif %}
 <div class="container-fluid py-5 wow fadeInUp" data-wow-delay="0.1s">
     <div class="container py-5 mb-5">
         <div class="bg-white">

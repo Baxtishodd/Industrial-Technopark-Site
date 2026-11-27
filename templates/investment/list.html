@@ -1,0 +1,18 @@
+{% extends 'core/base.html' %}
+{% load i18n %}
+{% block content %}
+{% get_current_language as LANGUAGE_CODE %}
+<div class="container-fluid bg-header py-5 location-header"><div class="row py-5"><div class="col-12 text-center"><h1 class="display-4 text-white">{% if LANGUAGE_CODE == 'uz' %}Investitsiya imkoniyatlari{% elif LANGUAGE_CODE == 'ru' %}Инвестиционные возможности{% else %}Investment Opportunities{% endif %}</h1></div></div></div>
+<div class="container py-5">
+    <div class="row g-4">
+        {% for item in page_obj %}{% include 'investment/card.html' %}{% empty %}
+        <p class="text-center">{% if LANGUAGE_CODE == 'uz' %}Hozircha obyektlar mavjud emas.{% elif LANGUAGE_CODE == 'ru' %}Объекты пока не добавлены.{% else %}No opportunities are currently listed.{% endif %}</p>
+        {% endfor %}
+    </div>
+    {% if page_obj.paginator.num_pages > 1 %}<nav class="mt-5" aria-label="Pagination"><ul class="pagination justify-content-center flex-wrap">
+        {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">&laquo;</a></li>{% endif %}
+        <li class="page-item active"><span class="page-link" aria-current="page">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
+        {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">&raquo;</a></li>{% endif %}
+    </ul></nav>{% endif %}
+</div>
+{% endblock %}

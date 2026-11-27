@@ -2,7 +2,7 @@ from django.contrib.sitemaps import Sitemap
 from django.urls import reverse
 
 from news.models import Album, News
-from core.models import ServicePage, ProjectPage
+from core.models import InvestmentOpportunity, ServicePage, ProjectPage
 
 
 # ── lastmod for static pages ──────────────────────────────────────────────────
@@ -79,6 +79,7 @@ class StaticViewSitemap(I18nSitemap):
         "news_list",
         "gallery_list",
         "document_list",
+        "investment_list",
     )
 
     def items(self):
@@ -134,6 +135,17 @@ class ContentPageSitemap(I18nSitemap):
         return reverse(route, kwargs={'slug': obj.slug})
 
 
+class InvestmentSitemap(I18nSitemap):
+    def items(self):
+        return InvestmentOpportunity.objects.filter(is_active=True)
+
+    def location(self, obj):
+        return obj.get_absolute_url()
+
+    def lastmod(self, obj):
+        return obj.updated_at
+
+
 class GallerySitemap(ModelSitemap):
     changefreq = "weekly"
     priority = 0.6
@@ -164,4 +176,5 @@ sitemaps = {
     "news": NewsSitemap,
     "content_pages": ContentPageSitemap,
     "gallery": GallerySitemap,
+    "investment": InvestmentSitemap,
 }

@@ -2627,3 +2627,12 @@ msgstr "Kamida ikkita belgi kiriting."
 
 msgid "No results found."
 msgstr "Natija topilmadi."
+
+msgid "Pagination"
+msgstr "Sahifalash"
+
+msgid "Previous"
+msgstr "Oldingi"
+
+msgid "Next"
+msgstr "Keyingi"

@@ -5,6 +5,8 @@ from django_ckeditor_5.widgets import CKEditor5Widget
 from contact.models import ContactSubmission
 from core.models import (
     Leadership,
+    InvestmentOpportunity,
+    InvestmentImage,
     Management,
     MenuItem,
     PageSEO,
@@ -58,6 +60,8 @@ class StyledModelForm(forms.ModelForm):
         'image_position': 'Rasm joylashuvi',
     }
     translated_labels = {
+        'location': 'Joylashuv',
+        'infrastructure': 'Infratuzilma',
         'fullname': 'F.I.Sh.',
         'position': 'Lavozimi',
         'title': 'Sarlavha',
@@ -105,6 +109,24 @@ class StyledModelForm(forms.ModelForm):
 
             css_class = widget.attrs.get('class', '')
             widget.attrs['class'] = f"{css_class} {self.text_input_class}".strip()
+
+
+class InvestmentOpportunityForm(StyledModelForm):
+    class Meta:
+        model = InvestmentOpportunity
+        fields = ['title_uz', 'title_ru', 'title_en', 'description_uz', 'description_ru', 'description_en',
+                  'location_uz', 'location_ru', 'location_en', 'infrastructure_uz', 'infrastructure_ru',
+                  'infrastructure_en', 'area', 'image', 'status', 'order', 'is_active']
+        labels = {'area': 'Maydon (m²)', 'status': 'Holati'}
+
+
+class InvestmentImageForm(StyledModelForm):
+    class Meta:
+        model = InvestmentImage
+        fields = ['image', 'order']
+
+
+InvestmentImageFormSet = inlineformset_factory(InvestmentOpportunity, InvestmentImage, form=InvestmentImageForm, extra=6, can_delete=True)
 
 
 class SiteContentForm(StyledModelForm):

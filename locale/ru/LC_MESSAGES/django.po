@@ -2660,3 +2660,12 @@ msgstr "Введите не менее двух символов."
 
 msgid "No results found."
 msgstr "Ничего не найдено."
+
+msgid "Pagination"
+msgstr "Навигация по страницам"
+
+msgid "Previous"
+msgstr "Предыдущая"
+
+msgid "Next"
+msgstr "Следующая"

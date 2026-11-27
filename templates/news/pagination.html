@@ -1,0 +1,40 @@
+{% load i18n %}
+{% if paginator.num_pages > 1 %}
+<nav class="mt-5" aria-label="{% trans 'Pagination' %}">
+    <ul class="pagination justify-content-center flex-wrap gap-1">
+        {% if page_obj.has_previous %}
+        <li class="page-item">
+            <a class="page-link rounded" href="{{ previous_url }}" aria-label="{% trans 'Previous' %}">
+                <span aria-hidden="true">&laquo;</span> {% trans "Previous" %}
+            </a>
+        </li>
+        {% else %}
+        <li class="page-item disabled">
+            <span class="page-link rounded" aria-disabled="true"><span aria-hidden="true">&laquo;</span> {% trans "Previous" %}</span>
+        </li>
+        {% endif %}
+
+        {% for link in page_links %}
+            {% if link.ellipsis %}
+            <li class="page-item disabled"><span class="page-link">&hellip;</span></li>
+            {% elif link.current %}
+            <li class="page-item active" aria-current="page"><span class="page-link">{{ link.number }}</span></li>
+            {% else %}
+            <li class="page-item"><a class="page-link" href="{{ link.url }}">{{ link.number }}</a></li>
+            {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+        <li class="page-item">
+            <a class="page-link rounded" href="{{ next_url }}" aria-label="{% trans 'Next' %}">
+                {% trans "Next" %} <span aria-hidden="true">&raquo;</span>
+            </a>
+        </li>
+        {% else %}
+        <li class="page-item disabled">
+            <span class="page-link rounded" aria-disabled="true">{% trans "Next" %} <span aria-hidden="true">&raquo;</span></span>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}

@@ -1,0 +1,30 @@
+{% extends 'core/base.html' %}
+{% load i18n %}
+{% block content %}
+{% get_current_language as LANGUAGE_CODE %}
+<div class="container-fluid bg-header py-5 location-header"><div class="row py-5"><div class="col-12 text-center"><h1 class="display-4 text-white">{{ opportunity.get_title }}</h1></div></div></div>
+<div class="container py-5"><div class="row g-5">
+    {% if messages %}<div class="col-12">{% for message in messages %}<div class="alert alert-{{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+    <div class="col-lg-7">
+        {% if opportunity.image %}<img class="img-fluid rounded mb-4" src="{{ opportunity.image.url }}" alt="{{ opportunity.get_title }}">{% endif %}
+        {% if opportunity.images.all %}<div class="row g-3 mb-4">{% for photo in opportunity.images.all %}<div class="col-6"><a href="{{ photo.image.url }}"><img class="img-fluid rounded" src="{{ photo.image.url }}" alt="{{ opportunity.get_title }}" loading="lazy"></a></div>{% endfor %}</div>{% endif %}
+        <div>{{ opportunity.get_description|linebreaks }}</div>
+        <table class="table"><tbody>
+            {% if opportunity.area %}<tr><th>{% if LANGUAGE_CODE == 'uz' %}Maydon{% elif LANGUAGE_CODE == 'ru' %}Площадь{% else %}Area{% endif %}</th><td>{{ opportunity.area }} m²</td></tr>{% endif %}
+            {% if opportunity.get_location %}<tr><th>{% if LANGUAGE_CODE == 'uz' %}Joylashuv{% elif LANGUAGE_CODE == 'ru' %}Расположение{% else %}Location{% endif %}</th><td>{{ opportunity.get_location }}</td></tr>{% endif %}
+            <tr><th>{% if LANGUAGE_CODE == 'uz' %}Holati{% elif LANGUAGE_CODE == 'ru' %}Статус{% else %}Status{% endif %}</th><td>{% if opportunity.status == 'available' %}{% if LANGUAGE_CODE == 'uz' %}Mavjud{% elif LANGUAGE_CODE == 'ru' %}Доступно{% else %}Available{% endif %}{% elif opportunity.status == 'negotiating' %}{% if LANGUAGE_CODE == 'uz' %}Muzokarada{% elif LANGUAGE_CODE == 'ru' %}На переговорах{% else %}Under negotiation{% endif %}{% else %}{% if LANGUAGE_CODE == 'uz' %}Band{% elif LANGUAGE_CODE == 'ru' %}Занято{% else %}Occupied{% endif %}{% endif %}</td></tr>
+        </tbody></table>
+        {% if opportunity.get_infrastructure %}<h2 class="h4">{% if LANGUAGE_CODE == 'uz' %}Infratuzilma{% elif LANGUAGE_CODE == 'ru' %}Инфраструктура{% else %}Infrastructure{% endif %}</h2>{{ opportunity.get_infrastructure|linebreaks }}{% endif %}
+    </div>
+    {% if opportunity.status != 'occupied' %}<div class="col-lg-5"><div class="bg-light p-4 rounded">
+        <h2 class="h4">{% if LANGUAGE_CODE == 'uz' %}Ushbu obyekt bo‘yicha so‘rov{% elif LANGUAGE_CODE == 'ru' %}Запрос по объекту{% else %}Enquire about this opportunity{% endif %}</h2>
+        <form method="post">{% csrf_token %}<input type="text" name="website" tabindex="-1" autocomplete="off" class="d-none" aria-hidden="true">
+            <input class="form-control mb-3" name="name" required placeholder="{% trans 'Company / Your Name' %}">
+            <input class="form-control mb-3" name="email" type="email" placeholder="{% trans 'Email Address' %}">
+            <input class="form-control mb-3" name="phone" placeholder="{% trans 'Phone number' %}">
+            <textarea class="form-control mb-3" name="message" rows="5" required minlength="10" placeholder="{% trans 'Tell us about your project' %}"></textarea>
+            <button class="btn btn-primary" type="submit">{% if LANGUAGE_CODE == 'uz' %}So‘rov yuborish{% elif LANGUAGE_CODE == 'ru' %}Отправить запрос{% else %}Send enquiry{% endif %}</button>
+        </form>
+    </div></div>{% endif %}
+</div></div>
+{% endblock %}

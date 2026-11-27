@@ -10,7 +10,7 @@ from django.urls import NoReverseMatch, reverse
 
 from contact.models import ContactSubmission
 from contact.forms import ContactInquiryForm
-from core.models import Leadership, Management, PartnerLogo, ProjectPage, ServicePage
+from core.models import InvestmentOpportunity, Leadership, Management, PartnerLogo, ProjectPage, ServicePage
 from core.seo import build_seo
 from news.models import Album, Document, News
 
@@ -44,13 +44,18 @@ def _build_message(name, email, phone, message):
     )
 
 
-def _handle_submission(request, source, redirect_name):
+def _handle_submission(request, source, redirect_name, opportunity=None):
+    redirect_kwargs = {'pk': opportunity.pk} if opportunity else {}
     form = ContactInquiryForm(request.POST)
     if not form.is_valid():
         for field_errors in form.errors.values():
             for error in field_errors:
                 messages.error(request, error)
-        return redirect(redirect_name)
+        return redirect(redirect_name, **redirect_kwargs)
+
+    if opportunity and not (form.cleaned_data.get('email') or form.cleaned_data.get('phone')):
+        messages.error(request, 'Please provide an email address or phone number.')
+        return redirect(redirect_name, **redirect_kwargs)
 
     remote_addr = request.META.get('REMOTE_ADDR', 'unknown')
     identity = hashlib.sha256(f'{settings.SECRET_KEY}:{remote_addr}:{source}'.encode()).hexdigest()
@@ -58,13 +63,15 @@ def _handle_submission(request, source, redirect_name):
     request_count = cache.get(throttle_key, 0)
     if request_count >= 5:
         messages.error(request, 'Too many requests. Please try again in 10 minutes.')
-        return redirect(redirect_name)
+        return redirect(redirect_name, **redirect_kwargs)
     cache.set(throttle_key, request_count + 1, 600)
 
     name = form.cleaned_data['name']
     email = form.cleaned_data.get('email', '')
     phone = form.cleaned_data.get('phone', '')
     message = form.cleaned_data['message']
+    if opportunity:
+        message = f"Investment opportunity: {opportunity.title_uz} (ID: {opportunity.pk})\n\n{message}"
 
     telegram_sent, telegram_error = _send_telegram(_build_message(name, email, phone, message))
     ContactSubmission.objects.create(
@@ -85,7 +92,7 @@ def _handle_submission(request, source, redirect_name):
             "Your inquiry was saved. Telegram notification could not be delivered.",
         )
 
-    return redirect(redirect_name)
+    return redirect(redirect_name, **redirect_kwargs)
 
 
 def home(request):
@@ -93,7 +100,33 @@ def home(request):
         return _handle_submission(request, ContactSubmission.Source.HOME, "home")
 
     partner_logos = PartnerLogo.objects.filter(is_active=True).order_by('order', 'name')
-    return render(request, 'core/home.html', {'partner_logos': partner_logos})
+    opportunities = InvestmentOpportunity.objects.filter(is_active=True, status=InvestmentOpportunity.Status.AVAILABLE)[:3]
+    return render(request, 'core/home.html', {'partner_logos': partner_logos, 'featured_opportunities': opportunities})
+
+
+def investment_list(request):
+    from django.core.paginator import Paginator
+    from django.utils.translation import get_language
+    objects = InvestmentOpportunity.objects.filter(is_active=True)
+    page_obj = Paginator(objects, 9).get_page(request.GET.get('page'))
+    titles = {'uz': 'Investitsiya imkoniyatlari', 'ru': 'Инвестиционные возможности', 'en': 'Investment Opportunities'}
+    title = titles.get((get_language() or 'en').split('-')[0], titles['en'])
+    seo = build_seo(request, title=title, description=title, page_type='CollectionPage',
+                    canonical_url=request.build_absolute_uri(request.path + (f'?page={page_obj.number}' if page_obj.number > 1 else '')))
+    if page_obj.number > 1:
+        seo['alternate_urls'] = {lang: f'{url}?page={page_obj.number}' for lang, url in seo['alternate_urls'].items()}
+        seo['x_default_url'] += f'?page={page_obj.number}'
+    return render(request, 'investment/list.html', {'page_obj': page_obj, 'seo': seo})
+
+
+def investment_detail(request, pk):
+    from django.utils.translation import gettext as _
+    opportunity = get_object_or_404(InvestmentOpportunity, pk=pk, is_active=True)
+    if request.method == 'POST' and opportunity.status != InvestmentOpportunity.Status.OCCUPIED:
+        return _handle_submission(request, ContactSubmission.Source.FEEDBACK, 'investment_detail', opportunity)
+    seo = build_seo(request, title=opportunity.get_title(), description=opportunity.get_description(),
+                    image=opportunity.image.url if opportunity.image else '', page_type='ItemPage')
+    return render(request, 'investment/detail.html', {'opportunity': opportunity, 'seo': seo})
 
 
 def _content_page_cta_url(page):

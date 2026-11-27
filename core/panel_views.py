@@ -15,6 +15,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from contact.models import ContactSubmission
 from core.models import (
     Leadership,
+    InvestmentOpportunity,
     Management,
     MenuItem,
     PageSEO,
@@ -28,6 +29,8 @@ from news.models import Album, Document, News
 
 from .panel_forms import (
     AlbumForm,
+    InvestmentOpportunityForm,
+    InvestmentImageFormSet,
     AlbumImageFormSet,
     ContactSubmissionProcessForm,
     DocumentForm,
@@ -80,6 +83,12 @@ class SiteContentSectionDefinition:
 
 
 PANEL_RESOURCES = {
+    'investment-opportunities': PanelResource(
+        slug='investment-opportunities', title='Investitsiya obyektlari', model=InvestmentOpportunity,
+        form_class=InvestmentOpportunityForm, list_columns=('title_uz', 'area', 'status', 'is_active'),
+        create_label="Yangi obyekt qo'shish", empty_text="Hozircha obyektlar kiritilmagan.",
+        ordering=('order', '-pk'),
+    ),
     'site-content': PanelResource(
         slug='site-content',
         title="Sayt matnlari",
@@ -438,6 +447,7 @@ def _panel_nav(active=''):
                 {'title': 'Yangiliklar', 'icon': 'bi bi-newspaper', 'url_name': 'panel_resource_list', 'slug': 'news', 'active_key': 'news'},
                 {'title': 'Xizmatlar', 'icon': 'bi bi-tools', 'url_name': 'panel_resource_list', 'slug': 'service-pages', 'active_key': 'service-pages'},
                 {'title': 'Loyihalar', 'icon': 'bi bi-kanban-fill', 'url_name': 'panel_resource_list', 'slug': 'project-pages', 'active_key': 'project-pages'},
+                {'title': 'Investitsiya obyektlari', 'icon': 'bi bi-building', 'url_name': 'panel_resource_list', 'slug': 'investment-opportunities', 'active_key': 'investment-opportunities'},
             ],
         },
         {
@@ -661,6 +671,8 @@ def _get_resource(slug):
 
 
 def _page_formset_config(slug):
+    if slug == 'investment-opportunities':
+        return InvestmentImageFormSet
     if slug == 'service-pages':
         return ServicePageItemFormSet
     if slug == 'project-pages':
@@ -785,10 +797,10 @@ def _content_page_form(request, resource, instance=None):
         'page_title': f"{resource.title}: {'tahrirlash' if instance.pk else 'yangi yozuv'}",
         'submit_label': 'Yangilash' if instance.pk else 'Saqlash',
         'object': instance if instance.pk else None,
-        'formset_title': 'Albom rasmlari' if resource.slug == 'albums' else 'Sahifa ichki bloklari',
+        'formset_title': 'Obyekt rasmlari' if resource.slug == 'investment-opportunities' else ('Albom rasmlari' if resource.slug == 'albums' else 'Sahifa ichki bloklari'),
         'formset_help': (
             "Rasmlarni yuklang va ularning tartibini belgilang."
-            if resource.slug == 'albums'
+            if resource.slug in ('albums', 'investment-opportunities')
             else "Highlight, feature, jarayon, statistika va mahsulotlarni tartib bilan kiriting."
         ),
         'block_guides': CONTENT_BLOCK_GUIDES.get(resource.slug, {}),
