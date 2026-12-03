@@ -10,6 +10,13 @@
         }, 1);
     };
     spinner();
+
+    const searchModal = document.getElementById('searchModal');
+    if (searchModal) {
+        searchModal.addEventListener('shown.bs.modal', function () {
+            searchModal.querySelector('input[type="search"]').focus();
+        });
+    }
     
     
     // Initiate the wowjs
@@ -26,7 +33,7 @@
     });
     
     // Dropdown on mouse hover
-    const $dropdown = $(".dropdown");
+    const $dropdown = $(".dropdown").not(".site-language-switch");
     const $dropdownToggle = $(".dropdown-toggle");
     const $dropdownMenu = $(".dropdown-menu");
     const showClass = "show";

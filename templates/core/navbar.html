@@ -8,13 +8,10 @@
 <!-- Spinner End -->
 
 <div class="container-fluid">
-    <nav class="navbar navbar-expand-lg navbar-dark px-5 py-3" aria-label="{% trans 'Main navigation' %}">
+    <nav class="navbar navbar-expand-lg navbar-dark site-navbar px-2 px-sm-3 px-xl-5 py-3" aria-label="{% trans 'Main navigation' %}">
         <a href="{% url 'home' %}" class="navbar-brand p-0">
             <img src="{% if site_settings and site_settings.logo %}{{ site_settings.logo.url }}{% else %}{% static 'img/logo.svg' %}{% endif %}" alt="{{ site_content.global_site_name }}" style="height:50px;">
         </a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="{% trans 'Toggle navigation' %}">
-            <span class="fa fa-bars" aria-hidden="true"></span>
-        </button>
         <div class="collapse navbar-collapse" id="navbarCollapse">
             <div class="navbar-nav ms-auto py-0">
                 {% for item in navbar_menu %}
@@ -34,36 +31,35 @@
                     {% endwith %}
                 {% endfor %}
 
-                <div class="nav-item dropdown">
-                    {% get_current_language as LANGUAGE_CODE %}
-                    {% with seo_data=seo|default:default_seo %}
-
-                    {% comment %}Real <a href> language links instead of a POST form: they are
-                       crawlable, they point at the same page in the other language,
-                       and they match the hreflang tags in <head>. With i18n_patterns
-                       the URL prefix selects the language, so no session write is
-                       needed and the current page is preserved.{% endcomment %}
-                    <nav class="d-flex gap-2" aria-label="{% trans 'Change language' %}">
-                        <a href="{{ seo_data.alternate_urls.en }}" hreflang="en" lang="en" aria-label="English"
-                            class="btn btn-sm {% if LANGUAGE_CODE == 'en' %}btn-light text-dark{% else %}btn-outline-light{% endif %}">
-                            EN
-                        </a>
-
-                        <a href="{{ seo_data.alternate_urls.uz }}" hreflang="uz" lang="uz" aria-label="O&#8216;zbekcha"
-                            class="btn btn-sm {% if LANGUAGE_CODE == 'uz' %}btn-light text-dark{% else %}btn-outline-light{% endif %}">
-                            UZ
-                        </a>
-
-                        <a href="{{ seo_data.alternate_urls.ru }}" hreflang="ru" lang="ru" aria-label="&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;"
-                            class="btn btn-sm {% if LANGUAGE_CODE == 'ru' %}btn-light text-dark{% else %}btn-outline-light{% endif %}">
-                            RU
-                        </a>
-                    </nav>
-                    {% endwith %}
-                </div>
-
             </div>
-            <button type="button" class="btn text-primary ms-3" data-bs-toggle="modal" data-bs-target="#searchModal" aria-label="{% trans 'Open search' %}"><i class="fa fa-search" aria-hidden="true"></i></button>
+        </div>
+        <div class="site-navbar-actions d-flex align-items-center gap-2 ms-auto ms-lg-3">
+            <button type="button" class="btn site-navbar-action" data-bs-toggle="modal" data-bs-target="#searchModal" aria-label="{% trans 'Search' %}" aria-haspopup="dialog">
+                <i class="fa fa-search" aria-hidden="true"></i>
+                <span class="d-none d-lg-inline">{% trans 'Search' %}</span>
+            </button>
+            {% get_current_language as LANGUAGE_CODE %}
+            {% with seo_data=seo|default:default_seo %}
+                <div class="dropdown site-language-switch">
+                    <button id="site-language-button" class="btn site-navbar-action dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-controls="site-language-options" aria-label="{% if LANGUAGE_CODE == 'uz' %}Tilni o‘zgartirish{% elif LANGUAGE_CODE == 'ru' %}Изменить язык{% else %}Change language{% endif %} ({{ LANGUAGE_CODE|upper }})">
+                        <i class="bi bi-globe2" aria-hidden="true"></i>
+                        <span>{{ LANGUAGE_CODE|upper }}</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end" id="site-language-options" aria-labelledby="site-language-button">
+                        {% for code, url in seo_data.alternate_urls.items %}
+                            <li>
+                                <a href="{{ url }}{% if request.resolver_match.url_name == 'search' and query %}?q={{ query|urlencode }}&amp;lang_switch=1{% endif %}" hreflang="{{ code }}" lang="{{ code }}" class="dropdown-item d-flex align-items-center justify-content-between gap-3{% if code == LANGUAGE_CODE %} active{% endif %}"{% if code == LANGUAGE_CODE %} aria-current="true"{% endif %}>
+                                    {% if code == 'uz' %}O‘zbekcha{% elif code == 'ru' %}Русский{% elif code == 'en' %}English{% else %}{{ code|upper }}{% endif %}
+                                    {% if code == LANGUAGE_CODE %}<i class="bi bi-check-lg" aria-hidden="true"></i>{% endif %}
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endwith %}
+            <button class="navbar-toggler site-navbar-action" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="{% trans 'Toggle navigation' %}">
+                <span class="fa fa-bars" aria-hidden="true"></span>
+            </button>
         </div>
     </nav>
 </div>

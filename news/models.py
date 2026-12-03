@@ -5,7 +5,7 @@ from datetime import datetime
 from django.db import models
 from django.core.validators import FileExtensionValidator
 from django.utils.html import strip_tags
-from django.utils.translation import get_language
+from django.utils.translation import get_language, gettext_lazy as _
 from django.urls import reverse
 from django_ckeditor_5.fields import CKEditor5Field
 
@@ -23,10 +23,10 @@ DOCUMENT_VALIDATORS = [
 
 
 class NewsCategory(models.TextChoices):
-    NEWS = 'news', 'News'
-    EVENTS = 'events', 'Events'
-    PRESS_RELEASE = 'press_release', 'Press-reliz'
-    REPORTS = 'reports', 'Reports'
+    NEWS = 'news', _('News')
+    EVENTS = 'events', _('Events')
+    PRESS_RELEASE = 'press_release', _('Press-reliz')
+    REPORTS = 'reports', _('Reports')
 
 
 def news_upload_path(instance, filename):

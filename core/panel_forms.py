@@ -23,6 +23,32 @@ from core.models import (
 from news.models import Album, AlbumImage, Document, News
 
 
+class SearchAnalyticsFilterForm(forms.Form):
+    q = forms.CharField(label='Qidiruv iborasi', required=False, max_length=100)
+    start = forms.DateField(label='Boshlanish sanasi', required=False, widget=forms.DateInput(attrs={'type': 'date'}))
+    end = forms.DateField(label='Tugash sanasi', required=False, widget=forms.DateInput(attrs={'type': 'date'}))
+    language = forms.ChoiceField(
+        label='Sayt tili', required=False,
+        choices=[('', 'Barcha tillar'), ('uz', 'O‘zbekcha'), ('ru', 'Русский'), ('en', 'English')],
+    )
+    sort = forms.ChoiceField(
+        label='Tartiblash', required=False,
+        choices=[('popular', 'Eng ko‘p qidirilgan'), ('recent', 'Eng yangi'), ('no-results', 'Natijasiz qidiruvlar')],
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            field.widget.attrs['class'] = 'form-select' if isinstance(field.widget, forms.Select) else 'form-control'
+
+    def clean(self):
+        cleaned = super().clean()
+        start, end = cleaned.get('start'), cleaned.get('end')
+        if start and end and start > end:
+            self.add_error('end', 'Tugash sanasi boshlanish sanasidan oldin bo‘lishi mumkin emas.')
+        return cleaned
+
+
 class StyledModelForm(forms.ModelForm):
     text_input_class = 'form-control'
     checkbox_class = 'form-check-input'

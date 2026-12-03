@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from datetime import datetime, time, timedelta
 from functools import wraps
 
 from django.contrib import messages
@@ -6,10 +7,11 @@ from django.contrib.auth import login, logout
 from django.contrib.auth.forms import AuthenticationForm
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Q, Prefetch
+from django.db.models import Count, Q, Prefetch
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 
 from contact.models import ContactSubmission
@@ -21,11 +23,13 @@ from core.models import (
     PageSEO,
     PartnerLogo,
     ProjectPage,
+    SearchQueryLog,
     ServicePage,
     SiteSettings,
     SiteContent,
 )
 from news.models import Album, Document, News
+from .search_analytics import group_searches, normalize_search_query
 
 from .panel_forms import (
     AlbumForm,
@@ -43,6 +47,7 @@ from .panel_forms import (
     ProjectPageForm,
     ProjectPageItemFormSet,
     ProjectPageSectionFormSet,
+    SearchAnalyticsFilterForm,
     ServicePageForm,
     ServicePageItemFormSet,
     ServicePageSectionFormSet,
@@ -437,6 +442,7 @@ def _panel_nav(active=''):
             'items': [
                 {'title': 'Boshqaruv markazi', 'icon': 'bi bi-grid-1x2-fill', 'url_name': 'panel_dashboard', 'active_key': 'dashboard'},
                 {'title': 'Murojaatlar', 'icon': 'bi bi-envelope-fill', 'url_name': 'panel_submissions', 'active_key': 'submissions'},
+                {'title': 'Qidiruvlar', 'icon': 'bi bi-search', 'url_name': 'panel_search_analytics', 'active_key': 'search-analytics'},
             ],
         },
         {
@@ -584,8 +590,19 @@ def panel_logout(request):
 
 @panel_access_required
 def panel_dashboard(request):
+    today = timezone.localdate()
+    today_start = timezone.make_aware(datetime.combine(today, time.min))
+    week_start = timezone.make_aware(datetime.combine(today - timedelta(days=6), time.min))
+    week_searches = SearchQueryLog.objects.filter(created_at__gte=week_start)
+    search_stats = week_searches.aggregate(
+        today=Count('pk', filter=Q(created_at__gte=today_start)),
+        week=Count('pk'),
+        no_results=Count('pk', filter=Q(result_count=0)),
+    )
     context = {
         **_panel_base_context('dashboard'),
+        'search_stats': search_stats,
+        'top_searches': group_searches(week_searches).order_by('-total', 'normalized_query')[:5],
         'quick_actions': [
             {'title': "Yangilik qo'shish", 'description': 'Yangi xabar yoki press-reliz joylang.', 'icon': 'bi bi-plus-circle-fill', 'url': reverse('panel_resource_create', kwargs={'slug': 'news'})},
             {'title': 'Albom yaratish', 'description': 'Galereyaga yangi rasmlar to‘plamini qo‘shing.', 'icon': 'bi bi-images', 'url': reverse('panel_resource_create', kwargs={'slug': 'albums'})},
@@ -626,6 +643,51 @@ def panel_dashboard(request):
         'recent_news': News.objects.all()[:5],
     }
     return render(request, 'panel/dashboard.html', context)
+
+
+@panel_access_required
+def search_analytics(request):
+    form = SearchAnalyticsFilterForm(request.GET)
+    searches = SearchQueryLog.objects.all()
+    ordering = ('-total', 'normalized_query')
+    sort = ''
+    if form.is_valid():
+        filters = form.cleaned_data
+        if filters['q']:
+            searches = searches.filter(normalized_query__contains=normalize_search_query(filters['q']))
+        if filters['start']:
+            start = timezone.make_aware(datetime.combine(filters['start'], time.min))
+            searches = searches.filter(created_at__gte=start)
+        if filters['end']:
+            end = timezone.make_aware(datetime.combine(filters['end'], time.max))
+            searches = searches.filter(created_at__lte=end)
+        if filters['language']:
+            searches = searches.filter(language=filters['language'])
+        sort = filters['sort']
+    else:
+        searches = searches.none()
+
+    stats = searches.aggregate(
+        total=Count('pk'),
+        unique=Count('normalized_query', distinct=True),
+        no_results=Count('pk', filter=Q(result_count=0)),
+    )
+    rows = group_searches(searches)
+    if sort == 'recent':
+        ordering = ('-last_seen', 'normalized_query')
+    elif sort == 'no-results':
+        rows = rows.filter(no_results__gt=0)
+        ordering = ('-no_results', '-total', 'normalized_query')
+
+    query_params = request.GET.copy()
+    query_params.pop('page', None)
+    return render(request, 'panel/search_analytics.html', {
+        **_panel_base_context('search-analytics'),
+        'form': form,
+        'stats': stats,
+        'page_obj': Paginator(rows.order_by(*ordering), 25).get_page(request.GET.get('page')),
+        'pagination_query': query_params.urlencode(),
+    })
 
 
 @panel_access_required

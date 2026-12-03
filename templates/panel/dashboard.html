@@ -42,6 +42,28 @@
     {% endfor %}
 </section>
 
+<section class="panel-block mb-4">
+    <div class="panel-block-header">
+        <h3>Qidiruvlar</h3>
+        <a href="{% url 'panel_search_analytics' %}">Barchasi</a>
+    </div>
+    <dl class="row mb-3">
+        <div class="col-sm-4"><dt>Bugun</dt><dd>{{ search_stats.today }}</dd></div>
+        <div class="col-sm-4"><dt>Oxirgi 7 kun</dt><dd>{{ search_stats.week }}</dd></div>
+        <div class="col-sm-4"><dt>Oxirgi 7 kunda natijasiz</dt><dd>{{ search_stats.no_results }}</dd></div>
+    </dl>
+    <h4 class="h6">Oxirgi 7 kunda eng ko‘p qidirilgan iboralar</h4>
+    {% if top_searches %}
+        <ol class="mb-0">
+            {% for row in top_searches %}
+                <li class="text-break">{{ row.query }} · {{ row.total }} marta</li>
+            {% endfor %}
+        </ol>
+    {% else %}
+        <p class="panel-empty">Qidiruvlar hali yo‘q.</p>
+    {% endif %}
+</section>
+
 <section class="panel-two-column">
     <div class="panel-block">
         <div class="panel-block-header">

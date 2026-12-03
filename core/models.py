@@ -21,6 +21,14 @@ class AdminLoginAttempt(models.Model):
     expires_at = models.DateTimeField(db_index=True)
 
 
+class SearchQueryLog(models.Model):
+    query = models.CharField(max_length=100)
+    normalized_query = models.CharField(max_length=300, db_index=True)
+    result_count = models.PositiveIntegerField()
+    language = models.CharField(max_length=10)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+
 class ContentSlugReservation(models.Model):
     kind = models.CharField(max_length=10)
     slug = models.SlugField(max_length=180, allow_unicode=True)

@@ -12,6 +12,7 @@ urlpatterns = [
     path('site-content/section/<slug:section_slug>/', panel_views.site_content_section_edit, name='panel_site_content_section'),
     path('submissions/', panel_views.submission_list, name='panel_submissions'),
     path('submissions/<int:pk>/', panel_views.submission_detail, name='panel_submission_detail'),
+    path('search-analytics/', panel_views.search_analytics, name='panel_search_analytics'),
     path('<slug:slug>/', panel_views.resource_list, name='panel_resource_list'),
     path('<slug:slug>/create/', panel_views.resource_create, name='panel_resource_create'),
     path('<slug:slug>/<int:pk>/edit/', panel_views.resource_edit, name='panel_resource_edit'),

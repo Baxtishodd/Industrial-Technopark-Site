@@ -426,7 +426,7 @@ msgstr "Пресс-релизы"
 
 #: .\templates\core\navbar.html:57
 msgid "Reports"
-msgstr "Отчеты"
+msgstr "Отчёты"
 
 #: .\templates\core\navbar.html:58 .\templates\news\gallery_list.html:11
 msgid "Gallery"

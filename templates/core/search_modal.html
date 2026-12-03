@@ -1,14 +1,15 @@
 {% load i18n %}
-<div class="modal fade" id="searchModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-fullscreen">
-        <div class="modal-content" style="background: rgba(9, 30, 62, .92);">
-            <div class="modal-header border-0">
-                <button type="button" class="btn bg-white btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button>
+<div class="modal fade" id="searchModal" tabindex="-1" aria-labelledby="search-modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="search-modal-title">{% trans 'Search the site' %}</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button>
             </div>
-            <div class="modal-body d-flex align-items-center justify-content-center">
-                <form action="{% url 'search' %}" method="get" class="input-group" style="max-width: 600px;">
+            <div class="modal-body">
+                <form action="{% url 'search' %}" method="get" class="input-group" role="search">
                     <label for="site-search" class="visually-hidden">{% trans 'Search' %}</label>
-                    <input id="site-search" name="q" type="search" minlength="2" maxlength="100" required class="form-control bg-transparent text-white border-primary p-3" placeholder="{% trans 'Search the site' %}">
+                    <input id="site-search" name="q" type="search" minlength="2" maxlength="100" required class="form-control p-3" value="{% if request.resolver_match.url_name == 'search' %}{{ query }}{% endif %}">
                     <button class="btn btn-primary px-4" type="submit" aria-label="{% trans 'Search' %}"><i class="bi bi-search"></i></button>
                 </form>
             </div>

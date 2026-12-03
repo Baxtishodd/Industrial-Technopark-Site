@@ -416,15 +416,15 @@ msgstr "Yangiliklar"
 
 #: .\templates\core\navbar.html:55
 msgid "Events"
-msgstr "Hodisalar"
+msgstr "Tadbirlar"
 
 #: .\templates\core\navbar.html:56
 msgid "Press-reliz"
-msgstr "Matbuot"
+msgstr "Press-relizlar"
 
 #: .\templates\core\navbar.html:57
 msgid "Reports"
-msgstr "Xisobotlar"
+msgstr "Hisobotlar"
 
 #: .\templates\core\navbar.html:58 .\templates\news\gallery_list.html:11
 msgid "Gallery"

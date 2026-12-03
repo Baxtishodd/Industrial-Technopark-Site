@@ -11,6 +11,7 @@ from django.urls import NoReverseMatch, reverse
 from contact.models import ContactSubmission
 from contact.forms import ContactInquiryForm
 from core.models import InvestmentOpportunity, Leadership, Management, PartnerLogo, ProjectPage, ServicePage
+from core.search_analytics import record_search
 from core.seo import build_seo
 from news.models import Album, Document, News
 
@@ -224,6 +225,8 @@ def search(request):
             results.append({'type': 'gallery', 'title': item.get_title(), 'url': reverse('gallery_detail', args=[item.pk])})
         for item in Document.objects.filter(title_filter)[:10]:
             results.append({'type': 'document', 'title': item.get_title(), 'url': item.file.url})
+        if request.method == 'GET' and request.GET.get('lang_switch') != '1':
+            record_search(query, len(results))
 
     seo = build_seo(request, title='Search', description='Search results', robots='noindex,follow')
     return render(request, 'core/search_results.html', {'query': query, 'results': results, 'seo': seo})
