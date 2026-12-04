@@ -29,6 +29,7 @@ from core.models import (
     SiteContent,
 )
 from news.models import Album, Document, News
+from .pagination import PAGE_SIZE
 from .search_analytics import group_searches, normalize_search_query
 
 from .panel_forms import (
@@ -685,7 +686,7 @@ def search_analytics(request):
         **_panel_base_context('search-analytics'),
         'form': form,
         'stats': stats,
-        'page_obj': Paginator(rows.order_by(*ordering), 25).get_page(request.GET.get('page')),
+        'page_obj': Paginator(rows.order_by(*ordering), PAGE_SIZE).get_page(request.GET.get('page')),
         'pagination_query': query_params.urlencode(),
     })
 

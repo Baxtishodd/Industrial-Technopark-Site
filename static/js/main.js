@@ -55,28 +55,6 @@
         });
     }
 
-    const searchFilters = document.querySelector('[data-search-filters]');
-    if (searchFilters) {
-        const buttons = searchFilters.querySelectorAll('[data-result-filter]');
-        const results = document.querySelectorAll('#site-search-results-list [data-result-type]');
-        const status = document.querySelector('[data-search-filter-status]');
-        searchFilters.addEventListener('click', function (event) {
-            const selected = event.target.closest('[data-result-filter]');
-            if (!selected) return;
-
-            const kind = selected.dataset.resultFilter;
-            buttons.forEach(function (button) {
-                button.setAttribute('aria-pressed', String(button === selected));
-            });
-            results.forEach(function (result) {
-                result.hidden = kind !== 'all' && result.dataset.resultType !== kind;
-            });
-            status.textContent = selected.textContent.trim().replace(/\s+/g, ' ');
-        });
-        searchFilters.hidden = false;
-    }
-    
-    
     // Initiate the wowjs
     new WOW().init();
 

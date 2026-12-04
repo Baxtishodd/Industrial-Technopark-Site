@@ -12,42 +12,40 @@
 <section class="container site-search-container site-search-results" aria-label="{% trans 'Search results' %}">
     {% if query|length < 2 %}
         <p class="site-search-empty">{% trans 'Enter at least two characters.' %}</p>
-    {% elif results %}
-        <h2 class="site-search-summary">{% blocktranslate count count=results|length %}{{ count }} result for “{{ query }}”{% plural %}{{ count }} results for “{{ query }}”{% endblocktranslate %}</h2>
-
-        {% if result_filters|length > 1 %}
-            <div class="site-search-filters" data-search-filters role="group" aria-label="{% trans 'Filter by result type' %}" hidden>
-                <button type="button" data-result-filter="all" aria-pressed="true" aria-controls="site-search-results-list">
-                    {% trans 'All' %} <span>{{ results|length }}</span>
-                </button>
-                {% for kind, label, count in result_filters %}
-                    <button type="button" data-result-filter="{{ kind }}" aria-pressed="false" aria-controls="site-search-results-list">
-                        {{ label }} <span>{{ count }}</span>
-                    </button>
+    {% else %}
+        {% if result_filters %}
+            <nav class="site-search-filters" aria-label="{% trans 'Filter by result type' %}">
+                {% for filter in result_filters %}
+                    <a href="{{ filter.url }}" data-result-filter="{{ filter.kind }}"{% if filter.active %} aria-current="true"{% endif %}>
+                        {{ filter.label }} <span>{{ filter.count }}</span>
+                    </a>
                 {% endfor %}
-            </div>
-            <span class="visually-hidden" data-search-filter-status aria-live="polite"></span>
+            </nav>
         {% endif %}
 
-        <ul id="site-search-results-list" class="site-search-results-list list-unstyled">
-            {% for result in results %}
-                <li data-result-type="{{ result.type }}">
-                    <a href="{{ result.url }}" class="site-search-result">
-                        <div>
-                            <span class="site-search-result-type">{{ result.label }}</span>
-                            <h3>{{ result.title }}</h3>
-                            {% if result.excerpt %}<p>{{ result.excerpt|striptags|truncatewords:24 }}</p>{% endif %}
-                        </div>
-                        <i class="bi bi-arrow-right" aria-hidden="true"></i>
-                    </a>
-                </li>
-            {% endfor %}
-        </ul>
-    {% else %}
-        <div class="site-search-empty">
-            <h2>{% blocktranslate %}No results for “{{ query }}”{% endblocktranslate %}</h2>
-            <p class="mb-0">{% trans 'Try a shorter phrase or a different spelling.' %}</p>
-        </div>
+        {% if results %}
+            <h2 class="site-search-summary">{% blocktranslate count count=paginator.count %}{{ count }} result for “{{ query }}”{% plural %}{{ count }} results for “{{ query }}”{% endblocktranslate %}</h2>
+            <ul id="site-search-results-list" class="site-search-results-list list-unstyled">
+                {% for result in results %}
+                    <li data-result-type="{{ result.type }}">
+                        <a href="{{ result.url }}" class="site-search-result">
+                            <div>
+                                <span class="site-search-result-type">{{ result.label }}</span>
+                                <h3>{{ result.title }}</h3>
+                                {% if result.excerpt %}<p>{{ result.excerpt|striptags|truncatewords:24 }}</p>{% endif %}
+                            </div>
+                            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+            {% include 'core/pagination.html' %}
+        {% else %}
+            <div class="site-search-empty">
+                <h2>{% blocktranslate %}No results for “{{ query }}”{% endblocktranslate %}</h2>
+                <p class="mb-0">{% trans 'Try a shorter phrase or a different spelling.' %}</p>
+            </div>
+        {% endif %}
     {% endif %}
 </section>
 {% endblock %}
