@@ -2,27 +2,52 @@
 {% load i18n %}
 
 {% block content %}
-<div class="container-fluid bg-header py-5 location-header">
-    <div class="row py-5"><div class="col-12 text-center"><h1 class="display-4 text-white">{% trans 'Search' %}</h1></div></div>
-</div>
-<div class="container py-5">
-    <form action="{% url 'search' %}" method="get" class="input-group mb-5">
-        <input name="q" value="{{ query }}" type="search" minlength="2" maxlength="100" required class="form-control p-3" placeholder="{% trans 'Search the site' %}">
-        <button class="btn btn-primary px-4" type="submit">{% trans 'Search' %}</button>
-    </form>
+<header class="site-search-header">
+    <div class="container site-search-container">
+        <h1>{% trans 'Search the site' %}</h1>
+        {% include 'core/search_form.html' with input_id='site-search-results-input' %}
+    </div>
+</header>
+
+<section class="container site-search-container site-search-results" aria-label="{% trans 'Search results' %}">
     {% if query|length < 2 %}
-        <p class="text-muted">{% trans 'Enter at least two characters.' %}</p>
+        <p class="site-search-empty">{% trans 'Enter at least two characters.' %}</p>
     {% elif results %}
-        <div class="list-group">
+        <h2 class="site-search-summary">{% blocktranslate count count=results|length %}{{ count }} result for “{{ query }}”{% plural %}{{ count }} results for “{{ query }}”{% endblocktranslate %}</h2>
+
+        {% if result_filters|length > 1 %}
+            <div class="site-search-filters" data-search-filters role="group" aria-label="{% trans 'Filter by result type' %}" hidden>
+                <button type="button" data-result-filter="all" aria-pressed="true" aria-controls="site-search-results-list">
+                    {% trans 'All' %} <span>{{ results|length }}</span>
+                </button>
+                {% for kind, label, count in result_filters %}
+                    <button type="button" data-result-filter="{{ kind }}" aria-pressed="false" aria-controls="site-search-results-list">
+                        {{ label }} <span>{{ count }}</span>
+                    </button>
+                {% endfor %}
+            </div>
+            <span class="visually-hidden" data-search-filter-status aria-live="polite"></span>
+        {% endif %}
+
+        <ul id="site-search-results-list" class="site-search-results-list list-unstyled">
             {% for result in results %}
-                <a href="{{ result.url }}" class="list-group-item list-group-item-action py-3">
-                    <small class="text-uppercase text-primary">{{ result.type }}</small>
-                    <h5 class="mb-0">{{ result.title }}</h5>
-                </a>
+                <li data-result-type="{{ result.type }}">
+                    <a href="{{ result.url }}" class="site-search-result">
+                        <div>
+                            <span class="site-search-result-type">{{ result.label }}</span>
+                            <h3>{{ result.title }}</h3>
+                            {% if result.excerpt %}<p>{{ result.excerpt|striptags|truncatewords:24 }}</p>{% endif %}
+                        </div>
+                        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                    </a>
+                </li>
             {% endfor %}
-        </div>
+        </ul>
     {% else %}
-        <p class="text-muted">{% trans 'No results found.' %}</p>
+        <div class="site-search-empty">
+            <h2>{% blocktranslate %}No results for “{{ query }}”{% endblocktranslate %}</h2>
+            <p class="mb-0">{% trans 'Try a shorter phrase or a different spelling.' %}</p>
+        </div>
     {% endif %}
-</div>
+</section>
 {% endblock %}

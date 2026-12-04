@@ -26,7 +26,13 @@
                                 </div>
                             </div>
                         {% else %}
-                            <a href="{{ item.get_url }}" class="nav-item nav-link{% if request.resolver_match.url_name == item.named_url %} active{% endif %}"{% if item.open_new_tab %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ item.get_label }}</a>
+                            <a href="{{ item.get_url }}"
+                               {% if item.named_url and request.resolver_match.url_name == item.named_url and not item.anchor %}
+                                   class="nav-item nav-link active" aria-current="page"
+                               {% else %}
+                                   class="nav-item nav-link"
+                               {% endif %}
+                               {% if item.open_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}>{{ item.get_label }}</a>
                         {% endif %}
                     {% endwith %}
                 {% endfor %}

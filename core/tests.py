@@ -294,6 +294,13 @@ class UploadValidatorTests(TestCase):
 
 
 class MenuAndSEOTests(TestCase):
+    def test_home_menu_marks_the_page_and_leaves_its_section_link_inactive(self):
+        with override('uz'):
+            home_url = reverse('home')
+            response = self.client.get(home_url)
+        self.assertContains(response, f'<a href="{home_url}" class="nav-item nav-link active" aria-current="page">Bosh sahifa</a>', html=True)
+        self.assertContains(response, f'<a href="{home_url}#about" class="nav-item nav-link">Biz haqimizda</a>', html=True)
+
     def test_slug_history_redirects_directly_and_menu_follows_current_project(self):
         page = ProjectPage.objects.create(slug='first-address', header_title_en='Project', title_en='Project')
         item = MenuItem.objects.create(location='navbar', label_en='Project', named_url='project:first-address')

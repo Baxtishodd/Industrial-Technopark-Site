@@ -11,11 +11,69 @@
     };
     spinner();
 
+    const navbar = document.getElementById('navbarCollapse');
+    if (navbar) {
+        const pageLink = navbar.querySelector('.nav-link[aria-current="page"]');
+        const sectionLinks = Array.from(navbar.querySelectorAll('.navbar-nav > a.nav-link')).filter(function (link) {
+            return link.hash && link.origin === window.location.origin && link.pathname === window.location.pathname;
+        });
+        let activeLink = pageLink;
+
+        const updateActiveLink = function () {
+            const sectionLink = sectionLinks.find(function (link) {
+                return link.hash === window.location.hash && link.search === window.location.search;
+            });
+            const nextLink = sectionLink || pageLink;
+            if (activeLink === nextLink) return;
+
+            if (activeLink) {
+                activeLink.classList.remove('active');
+                activeLink.removeAttribute('aria-current');
+            }
+            if (nextLink) {
+                nextLink.classList.add('active');
+                nextLink.setAttribute('aria-current', sectionLink ? 'location' : 'page');
+            }
+            activeLink = nextLink;
+        };
+
+        updateActiveLink();
+        window.addEventListener('hashchange', updateActiveLink);
+    }
+
     const searchModal = document.getElementById('searchModal');
     if (searchModal) {
+        const searchInput = searchModal.querySelector('input[type="search"]');
+        const examples = searchModal.querySelector('#site-search-examples');
+        const updateExamples = function () {
+            examples.hidden = searchInput.value.trim().length > 0;
+        };
+        searchInput.addEventListener('input', updateExamples);
         searchModal.addEventListener('shown.bs.modal', function () {
-            searchModal.querySelector('input[type="search"]').focus();
+            updateExamples();
+            searchInput.focus();
         });
+    }
+
+    const searchFilters = document.querySelector('[data-search-filters]');
+    if (searchFilters) {
+        const buttons = searchFilters.querySelectorAll('[data-result-filter]');
+        const results = document.querySelectorAll('#site-search-results-list [data-result-type]');
+        const status = document.querySelector('[data-search-filter-status]');
+        searchFilters.addEventListener('click', function (event) {
+            const selected = event.target.closest('[data-result-filter]');
+            if (!selected) return;
+
+            const kind = selected.dataset.resultFilter;
+            buttons.forEach(function (button) {
+                button.setAttribute('aria-pressed', String(button === selected));
+            });
+            results.forEach(function (result) {
+                result.hidden = kind !== 'all' && result.dataset.resultType !== kind;
+            });
+            status.textContent = selected.textContent.trim().replace(/\s+/g, ' ');
+        });
+        searchFilters.hidden = false;
     }
     
     

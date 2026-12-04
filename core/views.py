@@ -1,5 +1,6 @@
 import requests
 import hashlib
+from collections import Counter
 from django.conf import settings
 from django.core.cache import cache
 from django.contrib import messages
@@ -7,6 +8,7 @@ from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.templatetags.static import static
 from django.urls import NoReverseMatch, reverse
+from django.utils.translation import gettext, gettext_lazy as _
 
 from contact.models import ContactSubmission
 from contact.forms import ContactInquiryForm
@@ -209,6 +211,15 @@ PROJECT_URL_NAMES = {
 }
 
 
+SEARCH_RESULT_LABELS = {
+    'news': _('News'),
+    'service': _('Service'),
+    'project': _('Project'),
+    'gallery': _('Gallery'),
+    'document': _('Document'),
+}
+
+
 def search(request):
     query = request.GET.get('q', '').strip()[:100]
     results = []
@@ -216,20 +227,43 @@ def search(request):
         title_filter = Q(title_uz__icontains=query) | Q(title_ru__icontains=query) | Q(title_en__icontains=query)
         page_filter = title_filter | Q(header_title_uz__icontains=query) | Q(header_title_ru__icontains=query) | Q(header_title_en__icontains=query)
         for item in News.objects.filter(title_filter)[:10]:
-            results.append({'type': 'news', 'title': item.get_title(), 'url': item.get_absolute_url()})
+            results.append({
+                'type': 'news', 'title': item.get_title(), 'url': item.get_absolute_url(),
+                'excerpt': item.get_body_text(),
+            })
         for item in ServicePage.objects.filter(page_filter, is_active=True)[:10]:
-            results.append({'type': 'service', 'title': item.get_header_title(), 'url': reverse('service_detail', kwargs={'slug': item.slug})})
+            results.append({
+                'type': 'service', 'title': item.get_header_title(),
+                'url': reverse('service_detail', kwargs={'slug': item.slug}),
+                'excerpt': item.get_description(),
+            })
         for item in ProjectPage.objects.filter(page_filter, is_active=True)[:10]:
-            results.append({'type': 'project', 'title': item.get_header_title(), 'url': reverse('project_detail', kwargs={'slug': item.slug})})
+            results.append({
+                'type': 'project', 'title': item.get_header_title(),
+                'url': reverse('project_detail', kwargs={'slug': item.slug}),
+                'excerpt': item.get_description(),
+            })
         for item in Album.objects.filter(title_filter)[:10]:
             results.append({'type': 'gallery', 'title': item.get_title(), 'url': reverse('gallery_detail', args=[item.pk])})
         for item in Document.objects.filter(title_filter)[:10]:
-            results.append({'type': 'document', 'title': item.get_title(), 'url': item.file.url})
+            results.append({
+                'type': 'document', 'title': item.get_title(), 'url': item.file.url,
+                'excerpt': item.get_description(),
+            })
         if request.method == 'GET' and request.GET.get('lang_switch') != '1':
             record_search(query, len(results))
 
-    seo = build_seo(request, title='Search', description='Search results', robots='noindex,follow')
-    return render(request, 'core/search_results.html', {'query': query, 'results': results, 'seo': seo})
+    for result in results:
+        result['label'] = SEARCH_RESULT_LABELS[result['type']]
+    counts = Counter(result['type'] for result in results)
+    result_filters = [(kind, SEARCH_RESULT_LABELS[kind], count) for kind, count in counts.items()]
+    seo = build_seo(request, title=gettext('Search'), description=gettext('Search results'), robots='noindex,follow')
+    return render(request, 'core/search_results.html', {
+        'query': query,
+        'results': results,
+        'result_filters': result_filters,
+        'seo': seo,
+    })
 
 
 def electric_power(request):

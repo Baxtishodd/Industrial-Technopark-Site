@@ -8,7 +8,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import override
 
-from .models import SearchQueryLog, ServicePage
+from .models import ProjectPage, SearchQueryLog, ServicePage
 
 
 @override_settings(SECURE_SSL_REDIRECT=False)
@@ -44,6 +44,33 @@ class SearchAnalyticsTests(TestCase):
         self.assertEqual(response.context['query'], query)
         self.assertEqual(SearchQueryLog.objects.count(), 1)
         self.assertContains(response, 'aria-current="true"')
+
+    def test_search_renders_localized_cards_and_only_available_filters(self):
+        ServicePage.objects.create(
+            title_uz='Zarqalam xizmati', title_ru='Услуга Zarqalam',
+            description_uz='<b>Mahalliy xizmat tavsifi.</b>', is_active=True,
+        )
+        ProjectPage.objects.create(title_uz='Zarqalam loyihasi', title_ru='Проект Zarqalam', is_active=True)
+
+        with override('uz'):
+            response = self.client.get(reverse('search'), {'q': 'Zarqalam'})
+        self.assertContains(response, '“Zarqalam” bo‘yicha 2 ta natija')
+        self.assertContains(response, 'data-result-filter="service"')
+        self.assertContains(response, 'data-result-filter="project"')
+        self.assertNotContains(response, 'data-result-filter="gallery"')
+        self.assertContains(response, '<span class="site-search-result-type">Xizmat</span>', html=True)
+        self.assertContains(response, '<p>Mahalliy xizmat tavsifi.</p>', html=True)
+
+        with override('ru'):
+            response = self.client.get(reverse('search'), {'q': 'Zarqalam'})
+        self.assertContains(response, 'По запросу «Zarqalam» найдено 2 результата')
+        self.assertContains(response, '<span class="site-search-result-type">Услуга</span>', html=True)
+
+    def test_search_empty_state_includes_the_escaped_search_phrase(self):
+        with override('uz'):
+            response = self.client.get(reverse('search'), {'q': 'Zarqalam <b>'})
+        self.assertContains(response, '“Zarqalam &lt;b&gt;” bo‘yicha natija topilmadi')
+        self.assertContains(response, 'Qisqaroq ibora yoki boshqa yozilish bilan qayta qidiring.')
 
     def test_panel_requires_staff(self):
         url = reverse('panel_search_analytics')

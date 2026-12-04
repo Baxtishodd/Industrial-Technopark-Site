@@ -2661,6 +2661,39 @@ msgstr "Введите не менее двух символов."
 msgid "No results found."
 msgstr "Ничего не найдено."
 
+msgid "Service"
+msgstr "Услуга"
+
+msgid "Project"
+msgstr "Проект"
+
+msgid "Document"
+msgstr "Документ"
+
+msgid "Search results"
+msgstr "Результаты поиска"
+
+msgid "Examples: electricity, gas, flour production"
+msgstr "Например: электричество, газ, производство муки"
+
+msgid "Filter by result type"
+msgstr "Фильтр по типу результата"
+
+#, python-format
+msgid "%(count)s result for “%(query)s”"
+msgid_plural "%(count)s results for “%(query)s”"
+msgstr[0] "По запросу «%(query)s» найден %(count)s результат"
+msgstr[1] "По запросу «%(query)s» найдено %(count)s результата"
+msgstr[2] "По запросу «%(query)s» найдено %(count)s результатов"
+msgstr[3] "По запросу «%(query)s» найдено %(count)s результата"
+
+#, python-format
+msgid "No results for “%(query)s”"
+msgstr "По запросу «%(query)s» ничего не найдено"
+
+msgid "Try a shorter phrase or a different spelling."
+msgstr "Попробуйте более короткий запрос или другой вариант написания."
+
 msgid "Pagination"
 msgstr "Навигация по страницам"
 

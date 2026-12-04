@@ -2628,6 +2628,36 @@ msgstr "Kamida ikkita belgi kiriting."
 msgid "No results found."
 msgstr "Natija topilmadi."
 
+msgid "Service"
+msgstr "Xizmat"
+
+msgid "Project"
+msgstr "Loyiha"
+
+msgid "Document"
+msgstr "Hujjat"
+
+msgid "Search results"
+msgstr "Qidiruv natijalari"
+
+msgid "Examples: electricity, gas, flour production"
+msgstr "Masalan: elektr, gaz, un ishlab chiqarish"
+
+msgid "Filter by result type"
+msgstr "Natija turi bo‘yicha filtrlash"
+
+#, python-format
+msgid "%(count)s result for “%(query)s”"
+msgid_plural "%(count)s results for “%(query)s”"
+msgstr[0] "“%(query)s” bo‘yicha %(count)s ta natija"
+
+#, python-format
+msgid "No results for “%(query)s”"
+msgstr "“%(query)s” bo‘yicha natija topilmadi"
+
+msgid "Try a shorter phrase or a different spelling."
+msgstr "Qisqaroq ibora yoki boshqa yozilish bilan qayta qidiring."
+
 msgid "Pagination"
 msgstr "Sahifalash"
 

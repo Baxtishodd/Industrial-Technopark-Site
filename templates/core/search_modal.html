@@ -1,17 +1,14 @@
 {% load i18n %}
 <div class="modal fade" id="searchModal" tabindex="-1" aria-labelledby="search-modal-title" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-dialog modal-dialog-centered site-search-dialog">
         <div class="modal-content">
             <div class="modal-header">
                 <h2 class="modal-title h5" id="search-modal-title">{% trans 'Search the site' %}</h2>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"></button>
             </div>
             <div class="modal-body">
-                <form action="{% url 'search' %}" method="get" class="input-group" role="search">
-                    <label for="site-search" class="visually-hidden">{% trans 'Search' %}</label>
-                    <input id="site-search" name="q" type="search" minlength="2" maxlength="100" required class="form-control p-3" value="{% if request.resolver_match.url_name == 'search' %}{{ query }}{% endif %}">
-                    <button class="btn btn-primary px-4" type="submit" aria-label="{% trans 'Search' %}"><i class="bi bi-search"></i></button>
-                </form>
+                {% include 'core/search_form.html' with input_id='site-search' hint_id='site-search-examples' %}
+                <p id="site-search-examples" class="site-search-hint mb-0">{% trans 'Examples: electricity, gas, flour production' %}</p>
             </div>
         </div>
     </div>
