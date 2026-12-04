@@ -3,12 +3,45 @@ from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.urls import reverse
-from django.utils.translation import override
+from django.utils.translation import gettext, override
 
 from .models import MenuItem, PageSEO, ProjectPage, ServicePage, ServicePageItem, ServicePageSection, SiteSettings
 from .panel_forms import ServicePageItemFormSet, ServicePageSectionFormSet, ProjectPageSectionForm, ServicePageSectionForm, MenuItemForm, ServicePageForm, NewsForm
 from .panel_views import _save_section_page_formsets
 from .validators import MAX_DOCUMENT_SIZE, MAX_IMAGE_SIZE, validate_document_size, validate_image_size
+
+
+class PublicTranslationCatalogTests(TestCase):
+    def test_project_and_service_strings_are_translated(self):
+        expected = {
+            'uz': {
+                'Production Workflow': 'Ishlab chiqarish jarayoni',
+                'Project Investment': 'Loyiha investitsiyasi',
+                'Looking for Reliable Flour Supply?': 'Ishonchli un ta\'minotini qidiryapsizmi?',
+                'Request Service': 'Xizmatga buyurtma berish',
+                'Monitoring': 'Kuzatuv',
+                'Main navigation': 'Asosiy navigatsiya',
+                'tons/year': 'tonna/yil',
+            },
+            'ru': {
+                'Production Workflow': 'Производственный рабочий процесс',
+                'Project Investment': 'Инвестиции в проект',
+                'Looking for Reliable Flour Supply?': 'Ищете надёжного поставщика муки?',
+                'Request Service': 'Заказать услугу',
+                'Main navigation': 'Основная навигация',
+                'tons/year': 'тонн/год',
+            },
+        }
+        for language, translations in expected.items():
+            with self.subTest(language=language), override(language):
+                for source, translated in translations.items():
+                    self.assertEqual(gettext(source), translated)
+
+        metric = ServicePageItem(value='2000 Tons/year')
+        with override('uz'):
+            self.assertEqual(metric.get_value(), '2000 tonna/yil')
+        with override('ru'):
+            self.assertEqual(metric.get_value(), '2000 тонн/год')
 
 
 class ContentPageModelTests(TestCase):

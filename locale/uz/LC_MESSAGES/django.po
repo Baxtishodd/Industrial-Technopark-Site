@@ -3,16 +3,15 @@
 # This file is distributed under the same license as the PACKAGE package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
-#, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: PACKAGE VERSION\n"
+"Project-Id-Version: Bunyodkor Texnopark\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-04-19 20:38+0500\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"Language: \n"
+"PO-Revision-Date: 2026-12-04 10:00+0500\n"
+"Last-Translator: Bunyodkor Texnopark\n"
+"Language-Team: Uzbek\n"
+"Language: uz\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -35,10 +34,8 @@ msgid "Feedback"
 msgstr "Fikr-mulohaza"
 
 #: .\templates\contact\feedback.html:11
-#, fuzzy
-#| msgid "Send Inquiry"
 msgid "Send us your inquiry"
-msgstr "So‘rov yuborish"
+msgstr "So‘rovingizni bizga yuboring"
 
 #: .\templates\contact\feedback.html:39 .\templates\core\home.html:364
 msgid "Company / Your Name"
@@ -65,10 +62,8 @@ msgid "Leadership"
 msgstr "Rahbariyat"
 
 #: .\templates\contact\location.html:10
-#, fuzzy
-#| msgid "Flour Production"
 msgid "Our Location"
-msgstr "Un ishlab chiqarish"
+msgstr "Bizning manzilimiz"
 
 #: .\templates\contact\location.html:11
 msgid "Find us easily on the map"
@@ -79,10 +74,8 @@ msgid "Location"
 msgstr "Manzil"
 
 #: .\templates\contact\location.html:25
-#, fuzzy
-#| msgid "Why Choose Our Technopark"
 msgid "Bunyodkor Industrial Technopark"
-msgstr "Nega Bizning Texnoparkni Tanlaysiz"
+msgstr "Bunyodkor Industrial Texnoparki"
 
 #: .\templates\contact\location.html:28
 msgid ""
@@ -95,26 +88,20 @@ msgstr ""
 "eksportga yo'naltirilgan bizneslarni qo'llab-quvvatlash uchun mo'ljallangan."
 
 #: .\templates\contact\location.html:32
-#, fuzzy
-#| msgid "Koson, Kashkadaryo, Uzbekistan"
 msgid "Koson, Kashkadarya, Uzbekistan"
-msgstr "Koson, Qashqadaryo, O'zbekiston"
+msgstr "Koson, Qashqadaryo, O‘zbekiston"
 
 #: .\templates\contact\management.html:11 .\templates\core\navbar.html:66
 msgid "Management"
 msgstr "Boshqaruv"
 
 #: .\templates\contact\management.html:19
-#, fuzzy
-#| msgid "Contact Our Team"
 msgid "Our Team"
-msgstr "Jamoamiz bilan bog‘laning"
+msgstr "Jamoamiz"
 
 #: .\templates\contact\management.html:20
-#, fuzzy
-#| msgid "Management"
 msgid "Management Team"
-msgstr "Boshqaruv"
+msgstr "Rahbariyat jamoasi"
 
 #: .\templates\core\footer.html:13 .\templates\core\navbar.html:63
 msgid "Contact"
@@ -483,10 +470,8 @@ msgid "Advanced textile dyeing and finishing solutions with modern technology."
 msgstr "Zamonaviy texnologiyalar yordamida to'qimachilik bo'yash va qayta ishlashning ilg'or yechimlari."
 
 #: .\templates\projects\dyeing_finishing.html:28
-#, fuzzy
-#| msgid "Projects"
 msgid "About Project"
-msgstr "Loyihalar"
+msgstr "Loyiha haqida"
 
 #: .\templates\projects\dyeing_finishing.html:31
 msgid "High Quality Fabric Processing"
@@ -534,10 +519,8 @@ msgstr "Jarayon"
 #: .\templates\projects\flour_production.html:63
 #: .\templates\projects\garment_manufacturing.html:67
 #: .\templates\projects\oil_production.html:67
-#, fuzzy
-#| msgid "Oil Production"
 msgid "Production Workflow"
-msgstr "Yog' ishlab chiqarish"
+msgstr "Ishlab chiqarish jarayoni"
 
 #: .\templates\projects\dyeing_finishing.html:91
 msgid "Technical Approval"
@@ -564,10 +547,8 @@ msgid "Coloring using advanced dyeing machines."
 msgstr "Ilg'or bo'yash mashinalari yordamida rangga bo'yash."
 
 #: .\templates\projects\dyeing_finishing.html:127
-#, fuzzy
-#| msgid "Dyeing & Finishing"
 msgid "Finishing"
-msgstr "Matoga gul bosish va bo'yash"
+msgstr "Pardozlash"
 
 #: .\templates\projects\dyeing_finishing.html:128
 msgid "Softening, drying and chemical finishing."
@@ -598,7 +579,7 @@ msgstr "Mijoz yoki omborga qadoqlash va jo'natish."
 #: .\templates\projects\oil_production.html:146
 #: .\templates\projects\power_generation.html:67
 msgid "Project Investment"
-msgstr "Umumiy Investitsiya"
+msgstr "Loyiha investitsiyasi"
 
 #: .\templates\projects\dyeing_finishing.html:180
 #: .\templates\projects\flour_production.html:152
@@ -608,10 +589,8 @@ msgid "Production Capacity"
 msgstr "Ishlab chiqarish quvvati"
 
 #: .\templates\projects\dyeing_finishing.html:210
-#, fuzzy
-#| msgid "Looking for Reliable Gas Supply?"
 msgid "Looking for Reliable Textile Processing?"
-msgstr "Ishonchli gaz ta’minotini qidiryapsizmi?"
+msgstr "Ishonchli to‘qimachilik mahsulotlarini qayta ishlash xizmatini qidiryapsizmi?"
 
 #: .\templates\projects\flour_production.html:10
 msgid "Nasaf Gold – Flour Production"
@@ -808,10 +787,8 @@ msgid "Eco-friendly Production"
 msgstr "Yog' ishlab chiqarish"
 
 #: .\templates\projects\oil_production.html:47
-#, fuzzy
-#| msgid "Oil Production"
 msgid "High Production Capacity"
-msgstr "Yog' ishlab chiqarish"
+msgstr "Yuqori ishlab chiqarish quvvati"
 
 #: .\templates\projects\oil_production.html:48
 msgid "Quality Assurance System"
@@ -874,7 +851,7 @@ msgstr "Energiya samarador tizim"
 
 #: .\templates\projects\power_generation.html:77
 msgid "Power Capacity"
-msgstr "Quvvat sig'imi"
+msgstr "Elektr quvvati"
 
 #: .\templates\projects\power_generation.html:89
 msgid "Need Reliable Energy Supply?"
@@ -982,7 +959,7 @@ msgstr ""
 
 #: .\templates\services\gas_supply.html:47
 msgid "Stable Pressure Supply"
-msgstr "Uzluksiz energiya"
+msgstr "Barqaror bosim ta’minoti"
 
 #: .\templates\services\gas_supply.html:51
 #: .\templates\services\hot_water.html:47
@@ -992,7 +969,7 @@ msgstr "24/7 doimiy mavjudlik"
 #: .\templates\services\gas_supply.html:57
 #: .\templates\services\hot_water.html:61
 msgid "Industrial Capacity"
-msgstr "30+ sanoat loyihalari"
+msgstr "Sanoat quvvati"
 
 #: .\templates\services\gas_supply.html:61
 msgid "Safety Monitoring Systems"
@@ -1001,10 +978,8 @@ msgstr "Xavfsizlik monitoring tizimlari"
 #: .\templates\services\gas_supply.html:67
 #: .\templates\services\hot_water.html:67
 #: .\templates\services\steam_supply.html:63
-#, fuzzy
-#| msgid "Our Services"
 msgid "Request Service"
-msgstr "Xizmatlar"
+msgstr "Xizmatga buyurtma berish"
 
 #: .\templates\services\gas_supply.html:92
 #: .\templates\services\hot_water.html:92
@@ -1014,11 +989,11 @@ msgstr "Imkoniyatlar"
 
 #: .\templates\services\gas_supply.html:95
 msgid "Why Our Gas Supply System"
-msgstr "Tabiiy gaz ta’minoti"
+msgstr "Nega bizning gaz ta’minoti tizimimiz"
 
 #: .\templates\services\gas_supply.html:107
 msgid "Reliable Supply"
-msgstr "Bug' taminoti"
+msgstr "Ishonchli ta’minot"
 
 #: .\templates\services\gas_supply.html:110
 msgid "Continuous gas flow for uninterrupted production."
@@ -1037,7 +1012,7 @@ msgid "Safety Systems"
 msgstr "Xavfsizlik tizimlari"
 
 #: .\templates\services\gas_supply.html:138
-msgid "Advanced monitoring and аварийная защита."
+msgid "Advanced monitoring and emergency protection."
 msgstr "Ilg‘or monitoring va avariyaviy himoya."
 
 #: .\templates\services\gas_supply.html:153
@@ -1068,7 +1043,7 @@ msgstr "Markazlashgan isitish"
 
 #: .\templates\services\hot_water.html:95
 msgid "Why Choose Our System"
-msgstr "Nega Bizning Texnoparkni Tanlaysiz"
+msgstr "Nega bizning tizimimizni tanlash kerak"
 
 #: .\templates\services\hot_water.html:106
 msgid "High Temperature Stability"
@@ -1156,7 +1131,7 @@ msgstr "Favqulodda holatlarda zudlik bilan choralar ko‘riladi."
 
 #: .\templates\services\security.html:111
 msgid "Monitoring"
-msgstr "Monitoring"
+msgstr "Kuzatuv"
 
 #: .\templates\services\security.html:112
 msgid "Constant surveillance and patrol."
@@ -1235,10 +1210,8 @@ msgid "High Pressure Steam"
 msgstr "Yuqori bosimli bug‘"
 
 #: .\templates\services\steam_supply.html:106
-#, fuzzy
-#| msgid "Accurate pressure regulation for industrial needs."
 msgid "Reliable steam pressure for industrial processes."
-msgstr "Sanoat ehtiyojlari uchun bosimni aniq rostlash."
+msgstr "Sanoat jarayonlari uchun barqaror bug‘ bosimi."
 
 #: .\templates\services\steam_supply.html:117
 msgid "Process Optimization"
@@ -2666,3 +2639,29 @@ msgstr "Oldingi"
 
 msgid "Next"
 msgstr "Keyingi"
+
+#: .\templates\core\home.html:33
+msgid "Video"
+msgstr "Video"
+
+#: .\templates\projects\dyeing_finishing.html:179
+#: .\templates\projects\flour_production.html:151
+#: .\templates\projects\oil_production.html:138
+msgid "tons/year"
+msgstr "tonna/yil"
+
+#: .\templates\projects\garment_manufacturing.html:154
+msgid "pcs/year"
+msgstr "dona/yil"
+
+#: .\templates\core\navbar.html:11
+msgid "Main navigation"
+msgstr "Asosiy navigatsiya"
+
+#: .\templates\core\base.html:90
+msgid "Skip to main content"
+msgstr "Asosiy mazmunga o‘tish"
+
+#: .\templates\core\navbar.html:66
+msgid "Toggle navigation"
+msgstr "Navigatsiyani almashtirish"

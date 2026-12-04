@@ -554,6 +554,19 @@ h6,
     transform: rotate(45deg);
 }
 
+.content-step-icon,
+.content-section-steps .service-icon {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    margin: 8px auto 16px;
+    border-radius: 12px;
+    background-color: #091E3E;
+    font-size: 24px;
+    line-height: 1;
+}
+
 .service-item a.btn {
     position: absolute;
     width: 60px;

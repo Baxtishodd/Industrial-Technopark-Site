@@ -3,16 +3,15 @@
 # This file is distributed under the same license as the PACKAGE package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
-#, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: PACKAGE VERSION\n"
+"Project-Id-Version: Bunyodkor Texnopark\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-04-19 20:37+0500\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"Language: \n"
+"PO-Revision-Date: 2026-12-04 10:00+0500\n"
+"Last-Translator: Bunyodkor Texnopark\n"
+"Language-Team: Russian\n"
+"Language: ru\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -77,10 +76,8 @@ msgid "Location"
 msgstr "Расположение"
 
 #: .\templates\contact\location.html:25
-#, fuzzy
-#| msgid "Why Choose Our Technopark"
 msgid "Bunyodkor Industrial Technopark"
-msgstr "Почему выбирают наш технопарк"
+msgstr "Промышленный технопарк Bunyodkor"
 
 #: .\templates\contact\location.html:28
 msgid ""
@@ -93,24 +90,18 @@ msgstr ""
 "экспортно-ориентированного бизнеса."
 
 #: .\templates\contact\location.html:32
-#, fuzzy
-#| msgid "Koson, Kashkadaryo, Uzbekistan"
 msgid "Koson, Kashkadarya, Uzbekistan"
-msgstr "г. Касан, Кашкадарьинская область, Узбекистан"
+msgstr "Касан, Кашкадарьинская область, Узбекистан"
 
 #: .\templates\contact\management.html:11 .\templates\core\navbar.html:66
 msgid "Management"
 msgstr "Руководство"
 
 #: .\templates\contact\management.html:19
-#, fuzzy
-#| msgid "Contact Our Team"
 msgid "Our Team"
-msgstr "Контакты"
+msgstr "Наша команда"
 
 #: .\templates\contact\management.html:20
-#, fuzzy
-#| msgid "Management"
 msgid "Management Team"
 msgstr "Руководство"
 
@@ -350,12 +341,6 @@ msgid "Railway Access for Export Logistics"
 msgstr "Железнодорожная логистика для экспортного развития"
 
 #: .\templates\core\home.html:337
-#, fuzzy
-#| msgid ""
-#| "Bunyodkor Industrial Technopark provides a modern environment for "
-#| "manufacturing companies and investors.\n"
-#| "Residents benefit from developed infrastructure, reliable utilities, "
-#| "railway logistics and a secure industrial territory."
 msgid ""
 "Bunyodkor Industrial Technopark provides a modern environment for "
 "manufacturing companies and investors. Residents benefit from developed "
@@ -562,10 +547,8 @@ msgid "Coloring using advanced dyeing machines."
 msgstr "Окрашивание с использованием современных красильных машин."
 
 #: .\templates\projects\dyeing_finishing.html:127
-#, fuzzy
-#| msgid "Dyeing & Finishing"
 msgid "Finishing"
-msgstr "Крашение и отделка"
+msgstr "Финишная обработка"
 
 #: .\templates\projects\dyeing_finishing.html:128
 msgid "Softening, drying and chemical finishing."
@@ -583,10 +566,8 @@ msgid "Inspection and testing to meet quality standards."
 msgstr "Проверка и тестирование для соответствия стандартам качества."
 
 #: .\templates\projects\dyeing_finishing.html:151
-#, fuzzy
-#| msgid "Railway Logistics"
 msgid "Delivery & Logistics"
-msgstr "Доступ к железнодорожной логистике"
+msgstr "Доставка и логистика"
 
 #: .\templates\projects\dyeing_finishing.html:152
 msgid "Packaging and shipment to customer or warehouse."
@@ -597,31 +578,23 @@ msgstr "Упаковка и отгрузка клиенту или на скла
 #: .\templates\projects\garment_manufacturing.html:145
 #: .\templates\projects\oil_production.html:146
 #: .\templates\projects\power_generation.html:67
-#, fuzzy
-#| msgid "Total Investment"
 msgid "Project Investment"
-msgstr "Общие инвестиции"
+msgstr "Инвестиции в проект"
 
 #: .\templates\projects\dyeing_finishing.html:180
 #: .\templates\projects\flour_production.html:152
 #: .\templates\projects\garment_manufacturing.html:155
 #: .\templates\projects\oil_production.html:156
-#, fuzzy
-#| msgid "Industrial Capacity"
 msgid "Production Capacity"
-msgstr "30+ Промышленных Проектов"
+msgstr "Производственная мощность"
 
 #: .\templates\projects\dyeing_finishing.html:210
-#, fuzzy
-#| msgid "Looking for Reliable Gas Supply?"
 msgid "Looking for Reliable Textile Processing?"
-msgstr "Ищете надежное газоснабжение?"
+msgstr "Ищете надёжного партнёра по обработке текстиля?"
 
 #: .\templates\projects\flour_production.html:10
-#, fuzzy
-#| msgid "Flour Production"
 msgid "Nasaf Gold – Flour Production"
-msgstr "Производство муки"
+msgstr "Nasaf Gold — производство муки"
 
 #: .\templates\projects\flour_production.html:12
 msgid "High-quality wheat processing with modern milling technology."
@@ -631,16 +604,12 @@ msgstr "Высококачественная переработка пшениц
 #: .\templates\projects\garment_manufacturing.html:27
 #: .\templates\projects\oil_production.html:27
 #: .\templates\projects\power_generation.html:26
-#, fuzzy
-#| msgid "Tell us about your project"
 msgid "About project"
-msgstr "Расскажите о вашем проекте"
+msgstr "О проекте"
 
 #: .\templates\projects\flour_production.html:26
-#, fuzzy
-#| msgid "Flour Production"
 msgid "High Quality Flour Production"
-msgstr "Производство муки"
+msgstr "Производство высококачественной муки"
 
 #: .\templates\projects\flour_production.html:31
 msgid "Modern Milling Facility"
@@ -696,10 +665,8 @@ msgid "Packaging"
 msgstr "Упаковка"
 
 #: .\templates\projects\flour_production.html:165
-#, fuzzy
-#| msgid "Oil Production"
 msgid "Products"
-msgstr "Масложировое производство"
+msgstr "Продукция"
 
 #: .\templates\projects\flour_production.html:172
 msgid "Premium Wheat Flour"
@@ -726,16 +693,12 @@ msgid "By-product used for animal feed."
 msgstr "Побочный продукт, используемый для кормления животных."
 
 #: .\templates\projects\flour_production.html:200
-#, fuzzy
-#| msgid "Looking for Reliable Gas Supply?"
 msgid "Looking for Reliable Flour Supply?"
-msgstr "Ищете надежное газоснабжение?"
+msgstr "Ищете надёжного поставщика муки?"
 
 #: .\templates\projects\flour_production.html:203
-#, fuzzy
-#| msgid "Contact Us"
 msgid "Contact Resident"
-msgstr "Контакты"
+msgstr "Связаться с резидентом"
 
 #: .\templates\projects\garment_manufacturing.html:15
 msgid "Koson Fashion LLC – Modern Apparel Production Facility"
@@ -766,16 +729,12 @@ msgid "Skilled Workforce"
 msgstr "Квалифицированный персонал"
 
 #: .\templates\projects\garment_manufacturing.html:47
-#, fuzzy
-#| msgid "Safety Monitoring Systems"
 msgid "Quality Control System"
-msgstr "Системы мониторинга безопасности"
+msgstr "Система контроля качества"
 
 #: .\templates\projects\garment_manufacturing.html:48
-#, fuzzy
-#| msgid "Flour Production"
 msgid "Export Ready Production"
-msgstr "Производство муки"
+msgstr "Экспортно-ориентированное производство"
 
 #: .\templates\projects\garment_manufacturing.html:78
 msgid "Design & Pattern"
@@ -790,16 +749,12 @@ msgid "Sewing"
 msgstr "Пошив"
 
 #: .\templates\projects\garment_manufacturing.html:108
-#, fuzzy
-#| msgid "Dyeing & Finishing"
 msgid "Printing / Finishing"
-msgstr "Крашение и отделка"
+msgstr "Печать / финишная обработка"
 
 #: .\templates\projects\garment_manufacturing.html:167
-#, fuzzy
-#| msgid "Garment Manufacturing"
 msgid "Looking for Garment Manufacturing Partner?"
-msgstr "Швейное производство"
+msgstr "Ищете партнёра по производству одежды?"
 
 #: .\templates\projects\oil_production.html:15
 msgid "Vegetable Oil Processing and Production Facility"
@@ -852,16 +807,12 @@ msgid "Refining"
 msgstr "Рафинирование"
 
 #: .\templates\projects\oil_production.html:168
-#, fuzzy
-#| msgid "Looking for Reliable Gas Supply?"
 msgid "Looking for Reliable Oil Supply?"
-msgstr "Ищете надежное газоснабжение?"
+msgstr "Ищете надёжного поставщика масла?"
 
 #: .\templates\projects\power_generation.html:14
-#, fuzzy
-#| msgid "Reliable Electric Power Supply for Industrial Needs"
 msgid "Reliable Electricity and Utility Supply for Industrial Operations"
-msgstr "Надежное и бесперебойное электроснабжение для промышленности"
+msgstr "Надёжное снабжение электроэнергией и коммунальными ресурсами для промышленных предприятий"
 
 #: .\templates\projects\power_generation.html:29
 #: .\templates\services\electric_power.html:85
@@ -883,40 +834,28 @@ msgstr ""
 "в технопарке."
 
 #: .\templates\projects\power_generation.html:41
-#, fuzzy
-#| msgid "Electric Power Supply"
 msgid "24/7 Power Supply"
-msgstr "Электроснабжение"
+msgstr "Круглосуточное электроснабжение"
 
 #: .\templates\projects\power_generation.html:42
-#, fuzzy
-#| msgid "Power Generation"
 msgid "Steam Generation"
-msgstr "Электрогенерация"
+msgstr "Генерация пара"
 
 #: .\templates\projects\power_generation.html:45
-#, fuzzy
-#| msgid "Hot Water Supply"
 msgid "Hot Water System"
-msgstr "Горячее водоснабжение"
+msgstr "Система горячего водоснабжения"
 
 #: .\templates\projects\power_generation.html:46
-#, fuzzy
-#| msgid "Energy Efficient System"
 msgid "Energy Efficient Operations"
-msgstr "Энергоэффективная система"
+msgstr "Энергоэффективная эксплуатация"
 
 #: .\templates\projects\power_generation.html:77
-#, fuzzy
-#| msgid "Scalable Capacity"
 msgid "Power Capacity"
-msgstr "Масштабируемая мощность"
+msgstr "Электрическая мощность"
 
 #: .\templates\projects\power_generation.html:89
-#, fuzzy
-#| msgid "Need Reliable Security?"
 msgid "Need Reliable Energy Supply?"
-msgstr "Нужна надежная охрана?"
+msgstr "Нужно надёжное энергоснабжение?"
 
 #: .\templates\services\electric_power.html:45
 msgid "Energy Infrastructure"
@@ -1017,7 +956,7 @@ msgstr ""
 
 #: .\templates\services\gas_supply.html:47
 msgid "Stable Pressure Supply"
-msgstr "Электроснабжение"
+msgstr "Стабильное давление газа"
 
 #: .\templates\services\gas_supply.html:51
 #: .\templates\services\hot_water.html:47
@@ -1027,7 +966,7 @@ msgstr "Круглосуточная доступность"
 #: .\templates\services\gas_supply.html:57
 #: .\templates\services\hot_water.html:61
 msgid "Industrial Capacity"
-msgstr "30+ Промышленных Проектов"
+msgstr "Промышленная мощность"
 
 #: .\templates\services\gas_supply.html:61
 msgid "Safety Monitoring Systems"
@@ -1037,7 +976,7 @@ msgstr "Системы мониторинга безопасности"
 #: .\templates\services\hot_water.html:67
 #: .\templates\services\steam_supply.html:63
 msgid "Request Service"
-msgstr "Услуги"
+msgstr "Заказать услугу"
 
 #: .\templates\services\gas_supply.html:92
 #: .\templates\services\hot_water.html:92
@@ -1047,13 +986,11 @@ msgstr "Преимущества"
 
 #: .\templates\services\gas_supply.html:95
 msgid "Why Our Gas Supply System"
-msgstr "Газоснабжение"
+msgstr "Почему выбирают нашу систему газоснабжения"
 
 #: .\templates\services\gas_supply.html:107
-#, fuzzy
-#| msgid "Steam Supply"
 msgid "Reliable Supply"
-msgstr "Пароснабжение"
+msgstr "Надёжное снабжение"
 
 #: .\templates\services\gas_supply.html:110
 msgid "Continuous gas flow for uninterrupted production."
@@ -1072,7 +1009,7 @@ msgid "Safety Systems"
 msgstr "Системы безопасности"
 
 #: .\templates\services\gas_supply.html:138
-msgid "Advanced monitoring and аварийная защита."
+msgid "Advanced monitoring and emergency protection."
 msgstr "Продвинутый мониторинг и аварийная защита."
 
 #: .\templates\services\gas_supply.html:153
@@ -1103,7 +1040,7 @@ msgstr "Централизованное отопление"
 
 #: .\templates\services\hot_water.html:95
 msgid "Why Choose Our System"
-msgstr "Почему выбирают наш технопарк"
+msgstr "Почему выбирают нашу систему"
 
 #: .\templates\services\hot_water.html:106
 msgid "High Temperature Stability"
@@ -2702,3 +2639,29 @@ msgstr "Предыдущая"
 
 msgid "Next"
 msgstr "Следующая"
+
+#: .\templates\core\home.html:33
+msgid "Video"
+msgstr "Видео"
+
+#: .\templates\projects\dyeing_finishing.html:179
+#: .\templates\projects\flour_production.html:151
+#: .\templates\projects\oil_production.html:138
+msgid "tons/year"
+msgstr "тонн/год"
+
+#: .\templates\projects\garment_manufacturing.html:154
+msgid "pcs/year"
+msgstr "шт./год"
+
+#: .\templates\core\navbar.html:11
+msgid "Main navigation"
+msgstr "Основная навигация"
+
+#: .\templates\core\base.html:90
+msgid "Skip to main content"
+msgstr "Перейти к основному содержимому"
+
+#: .\templates\core\navbar.html:66
+msgid "Toggle navigation"
+msgstr "Переключить навигацию"

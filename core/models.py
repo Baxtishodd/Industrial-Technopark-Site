@@ -488,6 +488,18 @@ class ContentItemBase(LocalizedContentMixin):
     def get_description(self):
         return self.localized_value('description')
 
+    def get_value(self):
+        unit_suffixes = (
+            ('Tons/year', 'tons/year'),
+            ('t/year', 'tons/year'),
+            ('pcs/year', 'pcs/year'),
+        )
+        for stored_suffix, translation_key in unit_suffixes:
+            if self.value.endswith(stored_suffix):
+                number = self.value[:-len(stored_suffix)].rstrip()
+                return f'{number} {gettext(translation_key)}'
+        return self.value
+
     def __str__(self):
         return self.title_en
 

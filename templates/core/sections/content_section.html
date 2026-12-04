@@ -32,7 +32,7 @@
             <div class="row g-4 text-center justify-content-center">
                 {% for item in section.visible_blocks %}
                     <div class="{% if section.columns == 2 %}col-md-6{% elif section.columns == 4 %}col-lg-3 col-md-6{% else %}col-lg-4 col-md-6{% endif %}">
-                        <div class="display-5 fw-bold {% if section.background == 'primary' %}text-white{% else %}text-primary{% endif %}">{{ item.value }}</div>
+                        <div class="display-5 fw-bold {% if section.background == 'primary' %}text-white{% else %}text-primary{% endif %}">{{ item.get_value }}</div>
                         <p class="mb-0">{{ item.get_title }}</p>
                     </div>
                 {% endfor %}
@@ -52,7 +52,11 @@
                     <div class="{% if section.columns == 2 %}col-md-6{% elif section.columns == 4 %}col-lg-3 col-md-6{% else %}col-lg-4 col-md-6{% endif %}">
                         <article class="content-section-card {% if section.background == 'light' or section.background == 'primary' %}bg-white text-dark{% else %}bg-light{% endif %} rounded p-4 h-100">
                             {% if section.section_type == 'steps' %}<span class="content-step-number">{{ forloop.counter|stringformat:'02d' }}</span>{% endif %}
-                            {% if item.icon %}<div class="service-icon {% if section.section_type == 'steps' %}mx-auto{% endif %}"><i class="{{ item.icon }} text-white"></i></div>{% endif %}
+                            {% if item.icon %}
+                                <div class="{% if section.section_type == 'steps' %}content-step-icon{% else %}service-icon{% endif %}">
+                                    <i class="{{ item.icon }} text-white" aria-hidden="true"></i>
+                                </div>
+                            {% endif %}
                             {% if item.image %}<img src="{{ item.image.url }}" class="img-fluid rounded mb-3" alt="{{ item.get_title }}">{% endif %}
                             <h4 class="mb-3">{{ item.get_title }}</h4>
                             {% if item.get_description %}<p class="mb-0">{{ item.get_description }}</p>{% endif %}
