@@ -1,11 +1,13 @@
 from django.urls import path
 from . import views
+from .search_analytics import follow_result
 from django.conf import settings
 from django.conf.urls.static import static
 
 urlpatterns = [
     path('', views.home, name='home'),
     path('search/', views.search, name='search'),
+    path('search/open/', follow_result, name='search_result_click'),
     path('investment/', views.investment_list, name='investment_list'),
     path('investment/<int:pk>/', views.investment_detail, name='investment_detail'),
     path('services/<str:slug>/', views.service_detail, name='service_detail'),

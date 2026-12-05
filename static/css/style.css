@@ -351,11 +351,9 @@ h6,
     margin: 1rem 0;
 }
 
-.site-search-filters[hidden] {
-    display: none;
-}
-
-.site-search-filters button {
+.site-search-filters a {
+    display: inline-flex;
+    align-items: center;
     min-height: 44px;
     padding: .35rem .85rem;
     border: 1px solid #cbd5e1;
@@ -364,14 +362,14 @@ h6,
     color: #30445d;
 }
 
-.site-search-filters button[aria-pressed="true"] {
+.site-search-filters a[aria-current="true"] {
     border-color: #08608b;
     background: #eaf6fc;
     color: #07547b;
     font-weight: 700;
 }
 
-.site-search-filters button span {
+.site-search-filters a span {
     margin-left: .2rem;
     font-variant-numeric: tabular-nums;
 }

@@ -1,0 +1,44 @@
+<section class="panel-block">
+    <div class="panel-block-header">
+        <div>
+            <h3>Sahifa tashriflari</h3>
+            {% if path %}<p class="text-break mb-0">{{ path }}</p>{% endif %}
+        </div>
+        {% if path %}<a href="{% querystring path=None page=None %}" class="btn btn-outline-secondary">Barcha sahifalar</a>{% endif %}
+    </div>
+    <div class="table-responsive">
+        <table class="table panel-table align-middle">
+            {% if path %}
+                <thead><tr><th scope="col">Vaqt</th><th scope="col">Tashrifchi</th><th scope="col">Til</th><th scope="col">Qidiruvdan</th></tr></thead>
+                <tbody>
+                    {% for row in page_obj %}
+                        <tr>
+                            <td>{{ row.created_at|date:'d.m.Y H:i' }}</td>
+                            <td>{% include 'panel/snippets/analytics_visitor.html' %}</td>
+                            <td>{{ row.language|upper }}</td>
+                            <td>{{ row.from_search|yesno:'Ha,Yo‘q' }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="4">Tashriflar topilmadi.</td></tr>
+                    {% endfor %}
+                </tbody>
+            {% else %}
+                <thead><tr><th scope="col">Sahifa</th><th scope="col">Til</th><th scope="col">Ko‘rishlar</th><th scope="col">Alohida brauzerlar</th><th scope="col">Qidiruvdan</th></tr></thead>
+                <tbody>
+                    {% for row in page_obj %}
+                        <tr>
+                            <td class="text-break"><a href="{% querystring path=row.path page=None %}">{{ row.path }}</a></td>
+                            <td>{{ row.language|upper }}</td>
+                            <td>{{ row.views }}</td>
+                            <td>{{ row.visitors }}</td>
+                            <td>{{ row.from_search_count }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="5">Tashriflar topilmadi.</td></tr>
+                    {% endfor %}
+                </tbody>
+            {% endif %}
+        </table>
+    </div>
+    {% include 'panel/snippets/pagination.html' %}
+</section>

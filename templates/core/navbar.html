@@ -54,7 +54,7 @@
                     <ul class="dropdown-menu dropdown-menu-end" id="site-language-options" aria-labelledby="site-language-button">
                         {% for code, url in seo_data.alternate_urls.items %}
                             <li>
-                                <a href="{{ url }}{% if request.resolver_match.url_name == 'search' and query %}?q={{ query|urlencode }}&amp;lang_switch=1{% endif %}" hreflang="{{ code }}" lang="{{ code }}" class="dropdown-item d-flex align-items-center justify-content-between gap-3{% if code == LANGUAGE_CODE %} active{% endif %}"{% if code == LANGUAGE_CODE %} aria-current="true"{% endif %}>
+                                <a href="{{ url }}{% if request.resolver_match.url_name == 'search' and query %}?q={{ query|urlencode }}&amp;lang_switch=1{% if search_id %}&amp;search_id={{ search_id }}{% endif %}{% if selected_type %}&amp;type={{ selected_type|urlencode }}{% endif %}{% endif %}" hreflang="{{ code }}" lang="{{ code }}" class="dropdown-item d-flex align-items-center justify-content-between gap-3{% if code == LANGUAGE_CODE %} active{% endif %}"{% if code == LANGUAGE_CODE %} aria-current="true"{% endif %}>
                                     {% if code == 'uz' %}O‘zbekcha{% elif code == 'ru' %}Русский{% elif code == 'en' %}English{% else %}{{ code|upper }}{% endif %}
                                     {% if code == LANGUAGE_CODE %}<i class="bi bi-check-lg" aria-hidden="true"></i>{% endif %}
                                 </a>

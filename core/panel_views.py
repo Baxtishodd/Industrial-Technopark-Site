@@ -21,6 +21,7 @@ from core.models import (
     Management,
     MenuItem,
     PageSEO,
+    PageVisit,
     PartnerLogo,
     ProjectPage,
     SearchQueryLog,
@@ -442,7 +443,7 @@ def _panel_nav(active=''):
             'items': [
                 {'title': 'Boshqaruv markazi', 'icon': 'bi bi-grid-1x2-fill', 'url_name': 'panel_dashboard', 'active_key': 'dashboard'},
                 {'title': 'Murojaatlar', 'icon': 'bi bi-envelope-fill', 'url_name': 'panel_submissions', 'active_key': 'submissions'},
-                {'title': 'Qidiruvlar', 'icon': 'bi bi-search', 'url_name': 'panel_search_analytics', 'active_key': 'search-analytics'},
+                {'title': 'Qidiruv va tashriflar', 'icon': 'bi bi-search', 'url_name': 'panel_search_analytics', 'active_key': 'search-analytics'},
             ],
         },
         {
@@ -647,47 +648,69 @@ def panel_dashboard(request):
 
 @panel_access_required
 def search_analytics(request):
-    form = SearchAnalyticsFilterForm(request.GET)
-    searches = SearchQueryLog.objects.all()
-    ordering = ('-total', 'normalized_query')
-    sort = ''
-    if form.is_valid():
-        filters = form.cleaned_data
-        if filters['q']:
-            searches = searches.filter(normalized_query__contains=normalize_search_query(filters['q']))
-        if filters['start']:
-            start = timezone.make_aware(datetime.combine(filters['start'], time.min))
-            searches = searches.filter(created_at__gte=start)
-        if filters['end']:
-            end = timezone.make_aware(datetime.combine(filters['end'], time.max))
-            searches = searches.filter(created_at__lte=end)
-        if filters['language']:
-            searches = searches.filter(language=filters['language'])
-        sort = filters['sort']
+    report = request.GET.get('view', 'summary')
+    if report not in ('summary', 'history', 'visits'):
+        report = 'summary'
+    form = SearchAnalyticsFilterForm(request.GET, report=report)
+    visits = report == 'visits'
+    events = _filter_analytics_events(PageVisit.objects.all() if visits else SearchQueryLog.objects.all(), form)
+    path = request.GET.get('path', '')[:500] if visits else ''
+    phrase = form.cleaned_data.get('q') if form.is_valid() else ''
+    stats = {}
+    if visits:
+        if phrase:
+            events = events.filter(path__icontains=phrase)
+        if path:
+            rows = events.filter(path=path).select_related('user').order_by('-created_at', '-pk')
+        else:
+            rows = events.values('path', 'language').annotate(
+                views=Count('pk'),
+                visitors=Count('visitor_id', distinct=True),
+                from_search_count=Count('pk', filter=Q(search_click__isnull=False)),
+            ).order_by('-views', 'path')
     else:
-        searches = searches.none()
-
-    stats = searches.aggregate(
-        total=Count('pk'),
-        unique=Count('normalized_query', distinct=True),
-        no_results=Count('pk', filter=Q(result_count=0)),
-    )
-    rows = group_searches(searches)
-    if sort == 'recent':
-        ordering = ('-last_seen', 'normalized_query')
-    elif sort == 'no-results':
-        rows = rows.filter(no_results__gt=0)
-        ordering = ('-no_results', '-total', 'normalized_query')
-
+        if phrase:
+            events = events.filter(normalized_query__contains=normalize_search_query(phrase))
+        if report == 'history':
+            rows = events.select_related('user').prefetch_related('clicks').order_by('-created_at', '-pk')
+        else:
+            stats = events.aggregate(
+                total=Count('pk'),
+                unique=Count('normalized_query', distinct=True),
+                no_results=Count('pk', filter=Q(result_count=0)),
+            )
+            rows = group_searches(events).order_by('-total', 'normalized_query')
+            sort = form.cleaned_data.get('sort')
+            if sort == 'recent':
+                rows = rows.order_by('-last_seen', 'normalized_query')
+            elif sort == 'no-results':
+                rows = rows.filter(no_results__gt=0).order_by('-no_results', '-total', 'normalized_query')
     query_params = request.GET.copy()
     query_params.pop('page', None)
     return render(request, 'panel/search_analytics.html', {
         **_panel_base_context('search-analytics'),
         'form': form,
+        'report': report,
+        'path': path,
         'stats': stats,
-        'page_obj': Paginator(rows.order_by(*ordering), 25).get_page(request.GET.get('page')),
+        'page_obj': Paginator(rows, 25).get_page(request.GET.get('page')),
         'pagination_query': query_params.urlencode(),
     })
+
+
+def _filter_analytics_events(events, form):
+    if not form.is_valid():
+        return events.none()
+    filters = form.cleaned_data
+    if filters['start']:
+        start = timezone.make_aware(datetime.combine(filters['start'], time.min))
+        events = events.filter(created_at__gte=start)
+    if filters['end']:
+        end = timezone.make_aware(datetime.combine(filters['end'], time.max))
+        events = events.filter(created_at__lte=end)
+    if filters['language']:
+        events = events.filter(language=filters['language'])
+    return events
 
 
 @panel_access_required

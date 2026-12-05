@@ -36,8 +36,12 @@ class SearchAnalyticsFilterForm(forms.Form):
         choices=[('popular', 'Eng ko‘p qidirilgan'), ('recent', 'Eng yangi'), ('no-results', 'Natijasiz qidiruvlar')],
     )
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, report='summary', **kwargs):
         super().__init__(*args, **kwargs)
+        if report != 'summary':
+            self.fields.pop('sort')
+        if report == 'visits':
+            self.fields['q'].label = 'Sahifa manzili'
         for field in self.fields.values():
             field.widget.attrs['class'] = 'form-select' if isinstance(field.widget, forms.Select) else 'form-control'
 

@@ -1,21 +1,23 @@
 import requests
 import hashlib
 from collections import Counter
+from urllib.parse import urlencode
 from django.conf import settings
 from django.core.cache import cache
 from django.contrib import messages
-from django.db.models import Q
+from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
 from django.templatetags.static import static
 from django.urls import NoReverseMatch, reverse
-from django.utils.translation import gettext, gettext_lazy as _
+from django.utils.translation import get_language, gettext
+from django.views.decorators.cache import never_cache
 
 from contact.models import ContactSubmission
 from contact.forms import ContactInquiryForm
 from core.models import InvestmentOpportunity, Leadership, Management, PartnerLogo, ProjectPage, ServicePage
-from core.search_analytics import record_search
+from core.search_analytics import is_navigation, previous_search, record_search, result_link
 from core.seo import build_seo
-from news.models import Album, Document, News
+from core.site_search import find_results, result_label
 
 
 def _send_telegram(text: str) -> tuple[bool, str]:
@@ -211,57 +213,72 @@ PROJECT_URL_NAMES = {
 }
 
 
-SEARCH_RESULT_LABELS = {
-    'news': _('News'),
-    'service': _('Service'),
-    'project': _('Project'),
-    'gallery': _('Gallery'),
-    'document': _('Document'),
-}
+SEARCH_RESULTS_PER_PAGE = 12
 
 
+@never_cache
 def search(request):
     query = request.GET.get('q', '').strip()[:100]
     results = []
+    search_log = None
     if len(query) >= 2:
-        title_filter = Q(title_uz__icontains=query) | Q(title_ru__icontains=query) | Q(title_en__icontains=query)
-        page_filter = title_filter | Q(header_title_uz__icontains=query) | Q(header_title_ru__icontains=query) | Q(header_title_en__icontains=query)
-        for item in News.objects.filter(title_filter)[:10]:
-            results.append({
-                'type': 'news', 'title': item.get_title(), 'url': item.get_absolute_url(),
-                'excerpt': item.get_body_text(),
-            })
-        for item in ServicePage.objects.filter(page_filter, is_active=True)[:10]:
-            results.append({
-                'type': 'service', 'title': item.get_header_title(),
-                'url': reverse('service_detail', kwargs={'slug': item.slug}),
-                'excerpt': item.get_description(),
-            })
-        for item in ProjectPage.objects.filter(page_filter, is_active=True)[:10]:
-            results.append({
-                'type': 'project', 'title': item.get_header_title(),
-                'url': reverse('project_detail', kwargs={'slug': item.slug}),
-                'excerpt': item.get_description(),
-            })
-        for item in Album.objects.filter(title_filter)[:10]:
-            results.append({'type': 'gallery', 'title': item.get_title(), 'url': reverse('gallery_detail', args=[item.pk])})
-        for item in Document.objects.filter(title_filter)[:10]:
-            results.append({
-                'type': 'document', 'title': item.get_title(), 'url': item.file.url,
-                'excerpt': item.get_description(),
-            })
-        if request.method == 'GET' and request.GET.get('lang_switch') != '1':
-            record_search(query, len(results))
+        results = find_results(request, query)
+        if is_navigation(request):
+            search_log = previous_search(request, query)
+            if search_log is None and request.GET.get('lang_switch') != '1':
+                search_log = record_search(request, query, len(results))
 
-    for result in results:
-        result['label'] = SEARCH_RESULT_LABELS[result['type']]
     counts = Counter(result['type'] for result in results)
-    result_filters = [(kind, SEARCH_RESULT_LABELS[kind], count) for kind, count in counts.items()]
+    selected_type = request.GET.get('type', '')
+    if selected_type not in counts:
+        selected_type = ''
+    items = [
+        (position, result) for position, result in enumerate(results, start=1)
+        if not selected_type or result['type'] == selected_type
+    ]
+    paginator = Paginator(items, SEARCH_RESULTS_PER_PAGE)
+    page_obj = paginator.get_page(request.GET.get('page'))
+    page_results = []
+    for position, result in page_obj.object_list:
+        if search_log:
+            result['click_url'] = result_link(request, search_log, result, position)
+        page_results.append(result)
+
+    def results_url(kind=selected_type, page=1):
+        params = {'q': query}
+        if search_log:
+            params['search_id'] = search_log.pk
+        if kind:
+            params['type'] = kind
+        if page > 1:
+            params['page'] = page
+        return '?' + urlencode(params)
+
+    page_links = [
+        {'number': number, 'current': number == page_obj.number, 'url': results_url(page=number)}
+        if isinstance(number, int) else {'ellipsis': True}
+        for number in paginator.get_elided_page_range(page_obj.number)
+    ]
+    language = (get_language() or settings.LANGUAGE_CODE).split('-')[0]
+    result_filters = [
+        (kind, result_label(kind, language), count, results_url(kind=kind))
+        for kind, count in counts.items()
+    ]
     seo = build_seo(request, title=gettext('Search'), description=gettext('Search results'), robots='noindex,follow')
     return render(request, 'core/search_results.html', {
         'query': query,
-        'results': results,
+        'search_id': search_log.pk if search_log else None,
+        'results': page_results,
+        'result_count': paginator.count,
+        'total_result_count': len(results),
         'result_filters': result_filters,
+        'selected_type': selected_type,
+        'all_results_url': results_url(kind=''),
+        'paginator': paginator,
+        'page_obj': page_obj,
+        'page_links': page_links,
+        'previous_url': results_url(page=page_obj.previous_page_number()) if page_obj.has_previous() else '',
+        'next_url': results_url(page=page_obj.next_page_number()) if page_obj.has_next() else '',
         'seo': seo,
     })
 

@@ -1,0 +1,32 @@
+<section class="panel-block">
+    <div class="panel-block-header"><h3>Qidiruv tarixi</h3></div>
+    <div class="table-responsive">
+        <table class="table panel-table align-middle">
+            <thead>
+                <tr><th scope="col">Vaqt</th><th scope="col">Tashrifchi</th><th scope="col">Ibora</th><th scope="col">Til</th><th scope="col">Natijalar soni</th><th scope="col">Bosilgan natijalar</th></tr>
+            </thead>
+            <tbody>
+                {% for row in page_obj %}
+                    <tr>
+                        <td>{{ row.created_at|date:'d.m.Y H:i' }}</td>
+                        <td>{% include 'panel/snippets/analytics_visitor.html' %}</td>
+                        <td class="text-break">{{ row.query }}</td>
+                        <td>{{ row.language|upper }}</td>
+                        <td>{{ row.result_count }}</td>
+                        <td>
+                            {% for click in row.clicks.all %}
+                                <div>{{ click.position }}. {{ click.title }} <small>{{ click.language|upper }} · {{ click.created_at|date:'d.m.Y H:i' }}</small></div>
+                                <div class="small text-break panel-muted">{{ click.destination }}</div>
+                            {% empty %}
+                                <span class="panel-muted">Qayd etilmagan</span>
+                            {% endfor %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="6">Qidiruvlar topilmadi.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include 'panel/snippets/pagination.html' %}
+</section>

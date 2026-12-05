@@ -13,26 +13,25 @@
     {% if query|length < 2 %}
         <p class="site-search-empty">{% trans 'Enter at least two characters.' %}</p>
     {% elif results %}
-        <h2 class="site-search-summary">{% blocktranslate count count=results|length %}{{ count }} result for “{{ query }}”{% plural %}{{ count }} results for “{{ query }}”{% endblocktranslate %}</h2>
+        <h2 class="site-search-summary">{% blocktranslate count count=result_count %}{{ count }} result for “{{ query }}”{% plural %}{{ count }} results for “{{ query }}”{% endblocktranslate %}</h2>
 
         {% if result_filters|length > 1 %}
-            <div class="site-search-filters" data-search-filters role="group" aria-label="{% trans 'Filter by result type' %}" hidden>
-                <button type="button" data-result-filter="all" aria-pressed="true" aria-controls="site-search-results-list">
-                    {% trans 'All' %} <span>{{ results|length }}</span>
-                </button>
-                {% for kind, label, count in result_filters %}
-                    <button type="button" data-result-filter="{{ kind }}" aria-pressed="false" aria-controls="site-search-results-list">
+            <nav class="site-search-filters" aria-label="{% trans 'Filter by result type' %}">
+                <a href="{{ all_results_url }}" data-result-filter="all"{% if not selected_type %} aria-current="true"{% endif %}>
+                    {% trans 'All' %} <span>{{ total_result_count }}</span>
+                </a>
+                {% for kind, label, count, filter_url in result_filters %}
+                    <a href="{{ filter_url }}" data-result-filter="{{ kind }}"{% if selected_type == kind %} aria-current="true"{% endif %}>
                         {{ label }} <span>{{ count }}</span>
-                    </button>
+                    </a>
                 {% endfor %}
-            </div>
-            <span class="visually-hidden" data-search-filter-status aria-live="polite"></span>
+            </nav>
         {% endif %}
 
         <ul id="site-search-results-list" class="site-search-results-list list-unstyled">
             {% for result in results %}
                 <li data-result-type="{{ result.type }}">
-                    <a href="{{ result.url }}" class="site-search-result">
+                    <a href="{{ result.click_url|default:result.url }}" class="site-search-result" lang="{{ result.language }}" hreflang="{{ result.language }}">
                         <div>
                             <span class="site-search-result-type">{{ result.label }}</span>
                             <h3>{{ result.title }}</h3>
@@ -43,6 +42,7 @@
                 </li>
             {% endfor %}
         </ul>
+        {% include 'news/pagination.html' %}
     {% else %}
         <div class="site-search-empty">
             <h2>{% blocktranslate %}No results for “{{ query }}”{% endblocktranslate %}</h2>

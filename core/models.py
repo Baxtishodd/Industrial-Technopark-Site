@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 from django.core.validators import FileExtensionValidator
 from django.core.exceptions import ValidationError
@@ -27,6 +28,31 @@ class SearchQueryLog(models.Model):
     result_count = models.PositiveIntegerField()
     language = models.CharField(max_length=10)
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    visitor_id = models.UUIDField(null=True, blank=True)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
+
+
+class SearchResultClick(models.Model):
+    search = models.ForeignKey(SearchQueryLog, on_delete=models.CASCADE, related_name='clicks')
+    title = models.CharField(max_length=300)
+    destination = models.CharField(max_length=2048)
+    position = models.PositiveIntegerField()
+    language = models.CharField(max_length=10)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
+class PageVisit(models.Model):
+    path = models.CharField(max_length=500)
+    route = models.CharField(max_length=80)
+    language = models.CharField(max_length=10)
+    visitor_id = models.UUIDField()
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
+    search_click = models.OneToOneField(SearchResultClick, null=True, blank=True, on_delete=models.SET_NULL)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    @property
+    def from_search(self):
+        return self.search_click_id is not None
 
 
 class ContentSlugReservation(models.Model):

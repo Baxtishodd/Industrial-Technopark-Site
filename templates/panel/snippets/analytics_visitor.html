@@ -1,0 +1,7 @@
+{% if row.user %}
+    {{ row.user.get_username }}
+{% elif row.visitor_id %}
+    Anonim · {{ row.visitor_id|stringformat:'s'|slice:':13' }}
+{% else %}
+    Qayd etilmagan
+{% endif %}

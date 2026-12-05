@@ -1,13 +1,20 @@
 {% extends 'panel/base.html' %}
 
-{% block title %}Qidiruvlar | Texnopark{% endblock %}
-{% block page_title %}Qidiruvlar{% endblock %}
-{% block page_title_text %}Qidiruvlar{% endblock %}
-{% block page_subtitle %}Sayt ichidagi qidiruv iboralari va ularning takrorlanish soni{% endblock %}
+{% block title %}Qidiruv va tashriflar | Texnopark{% endblock %}
+{% block page_title %}Qidiruv va tashriflar{% endblock %}
+{% block page_title_text %}Qidiruv va tashriflar{% endblock %}
+{% block page_subtitle %}Qidiruv iboralari, bosilgan natijalar va ommaviy sahifalarga tashriflar{% endblock %}
 
 {% block panel_content %}
+<nav class="d-flex flex-wrap gap-2 mb-4" aria-label="Analitika bo‘limlari">
+    <a class="btn {% if report == 'summary' %}btn-primary{% else %}btn-outline-primary{% endif %}" {% if report == 'summary' %}aria-current="page"{% endif %} href="{% querystring view=None page=None path=None q=None sort=None %}">Qidiruv iboralari</a>
+    <a class="btn {% if report == 'history' %}btn-primary{% else %}btn-outline-primary{% endif %}" {% if report == 'history' %}aria-current="page"{% endif %} href="{% querystring view='history' page=None path=None q=None sort=None %}">Qidiruv tarixi</a>
+    <a class="btn {% if report == 'visits' %}btn-primary{% else %}btn-outline-primary{% endif %}" {% if report == 'visits' %}aria-current="page"{% endif %} href="{% querystring view='visits' page=None path=None q=None sort=None %}">Sahifa tashriflari</a>
+</nav>
 <section class="panel-block mb-4">
     <form method="get" class="row g-3 align-items-end">
+        {% if report != 'summary' %}<input type="hidden" name="view" value="{{ report }}">{% endif %}
+        {% if path %}<input type="hidden" name="path" value="{{ path }}">{% endif %}
         {% for field in form %}
             <div class="col-sm-6 col-xl">
                 <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
@@ -17,11 +24,16 @@
         {% endfor %}
         <div class="col-auto">
             <button type="submit" class="btn btn-primary">Qo‘llash</button>
-            <a class="btn btn-outline-secondary" href="{% url 'panel_search_analytics' %}">Tozalash</a>
+            <a class="btn btn-outline-secondary" href="{% url 'panel_search_analytics' %}{% if report != 'summary' %}?view={{ report }}{% endif %}">Tozalash</a>
         </div>
     </form>
 </section>
 
+{% if report == 'history' %}
+    {% include 'panel/snippets/search_history.html' %}
+{% elif report == 'visits' %}
+    {% include 'panel/snippets/page_visits.html' %}
+{% else %}
 <section class="panel-block">
     <div class="panel-block-header">
         <div>
@@ -61,4 +73,5 @@
         <p class="panel-empty">Qidiruvlar topilmadi.</p>
     {% endif %}
 </section>
+{% endif %}
 {% endblock %}
