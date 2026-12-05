@@ -15,6 +15,7 @@ from django.views.decorators.cache import never_cache
 from contact.models import ContactSubmission
 from contact.forms import ContactInquiryForm
 from core.models import InvestmentOpportunity, Leadership, Management, PartnerLogo, ProjectPage, ServicePage
+from core.pagination import PAGE_SIZE, paginate
 from core.search_analytics import is_navigation, previous_search, record_search, result_link
 from core.seo import build_seo
 from core.site_search import find_results, result_label
@@ -110,10 +111,10 @@ def home(request):
 
 
 def investment_list(request):
-    from django.core.paginator import Paginator
     from django.utils.translation import get_language
     objects = InvestmentOpportunity.objects.filter(is_active=True)
-    page_obj = Paginator(objects, 9).get_page(request.GET.get('page'))
+    pagination = paginate(request, objects, collection_seo=False)
+    page_obj = pagination['page_obj']
     titles = {'uz': 'Investitsiya imkoniyatlari', 'ru': 'Инвестиционные возможности', 'en': 'Investment Opportunities'}
     title = titles.get((get_language() or 'en').split('-')[0], titles['en'])
     seo = build_seo(request, title=title, description=title, page_type='CollectionPage',
@@ -121,7 +122,7 @@ def investment_list(request):
     if page_obj.number > 1:
         seo['alternate_urls'] = {lang: f'{url}?page={page_obj.number}' for lang, url in seo['alternate_urls'].items()}
         seo['x_default_url'] += f'?page={page_obj.number}'
-    return render(request, 'investment/list.html', {'page_obj': page_obj, 'seo': seo})
+    return render(request, 'investment/list.html', {**pagination, 'seo': seo})
 
 
 def investment_detail(request, pk):
@@ -213,7 +214,7 @@ PROJECT_URL_NAMES = {
 }
 
 
-SEARCH_RESULTS_PER_PAGE = 12
+SEARCH_RESULTS_PER_PAGE = PAGE_SIZE
 
 
 @never_cache
@@ -335,10 +336,16 @@ def feedback_view(request):
 
 
 def management_list(request):
-    managements = Management.objects.all().order_by('order')
-    return render(request, 'contact/management.html', {'managements': managements})
+    pagination = paginate(request, Management.objects.order_by('order', 'pk'))
+    return render(request, 'contact/management.html', {
+        'managements': pagination['page_obj'].object_list,
+        **pagination,
+    })
 
 
 def leadership_list(request):
-    leaderships = Leadership.objects.all().order_by('order')
-    return render(request, 'contact/leadership.html', {'leaderships': leaderships})
+    pagination = paginate(request, Leadership.objects.order_by('order', 'pk'))
+    return render(request, 'contact/leadership.html', {
+        'leaderships': pagination['page_obj'].object_list,
+        **pagination,
+    })

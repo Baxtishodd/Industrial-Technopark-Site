@@ -42,7 +42,7 @@
                 </li>
             {% endfor %}
         </ul>
-        {% include 'news/pagination.html' %}
+        {% include 'core/pagination.html' %}
     {% else %}
         <div class="site-search-empty">
             <h2>{% blocktranslate %}No results for “{{ query }}”{% endblocktranslate %}</h2>

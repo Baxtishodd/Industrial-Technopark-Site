@@ -30,6 +30,7 @@ from core.models import (
     SiteContent,
 )
 from news.models import Album, Document, News
+from .pagination import PAGE_SIZE
 from .search_analytics import group_searches, normalize_search_query
 
 from .panel_forms import (
@@ -667,7 +668,7 @@ def search_analytics(request):
                 views=Count('pk'),
                 visitors=Count('visitor_id', distinct=True),
                 from_search_count=Count('pk', filter=Q(search_click__isnull=False)),
-            ).order_by('-views', 'path')
+            ).order_by('-views', 'path', 'language')
     else:
         if phrase:
             events = events.filter(normalized_query__contains=normalize_search_query(phrase))
@@ -693,7 +694,7 @@ def search_analytics(request):
         'report': report,
         'path': path,
         'stats': stats,
-        'page_obj': Paginator(rows, 25).get_page(request.GET.get('page')),
+        'page_obj': Paginator(rows, PAGE_SIZE).get_page(request.GET.get('page')),
         'pagination_query': query_params.urlencode(),
     })
 
