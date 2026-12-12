@@ -7,6 +7,7 @@ from django.core.validators import FileExtensionValidator
 from django.core.exceptions import ValidationError
 from urllib.parse import urlparse, parse_qs
 from django.utils.html import strip_tags
+from django.utils.text import slugify
 from django.utils.translation import get_language, gettext_lazy as _
 from django.urls import reverse
 from django_ckeditor_5.fields import CKEditor5Field
@@ -129,6 +130,16 @@ def album_image_path(instance, filename):
     return f"gallery/images/{today}/{uuid.uuid4()}.{ext}"
 
 
+_ALBUM_LATIN = str.maketrans({
+    'а': 'a', 'б': 'b', 'в': 'v', 'г': 'g', 'д': 'd', 'е': 'e', 'ё': 'yo',
+    'ж': 'zh', 'з': 'z', 'и': 'i', 'й': 'y', 'к': 'k', 'л': 'l', 'м': 'm',
+    'н': 'n', 'о': 'o', 'п': 'p', 'р': 'r', 'с': 's', 'т': 't', 'у': 'u',
+    'ф': 'f', 'х': 'kh', 'ц': 'ts', 'ч': 'ch', 'ш': 'sh', 'щ': 'shch',
+    'ъ': '', 'ы': 'y', 'ь': '', 'э': 'e', 'ю': 'yu', 'я': 'ya',
+    'ў': 'o', 'қ': 'q', 'ғ': 'g', 'ҳ': 'h',
+})
+
+
 class Album(models.Model):
     title_uz = models.CharField(max_length=255)
     title_ru = models.CharField(max_length=255)
@@ -153,9 +164,12 @@ class Album(models.Model):
             return self.title_en
         return self.title_uz
 
+    def url_label(self):
+        title = self.get_title().lower().translate(_ALBUM_LATIN)
+        return slugify(title)[:120].rstrip('-_') or 'album'
+
     def get_absolute_url(self):
-        from django.utils.text import slugify
-        return reverse('gallery_named', args=[self.pk, slugify(self.get_title(), allow_unicode=True) or 'album'])
+        return reverse('gallery_named', args=[self.pk, self.url_label()])
 
     def image_count(self):
         return self.images.count()

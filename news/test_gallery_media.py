@@ -69,6 +69,24 @@ class AlbumLanguageTests(TestCase):
         self.album = Album.objects.create(title_uz='Albom', title_ru='Альбом', title_en='Album',
                                           cover='gallery/example.jpg', published_at='2026-01-01')
 
+    def test_gallery_back_link_in_each_language(self):
+        for lang in ('uz', 'ru', 'en'):
+            with self.subTest(lang=lang), override(lang):
+                url = self.album.get_absolute_url()
+                self.assertTrue(url.isascii())
+                listing = reverse('gallery_list')
+                self.assertContains(self.client.get(listing), f'href="{url}"')
+                self.assertContains(self.client.get(url), f'href="{listing}" class="btn btn-outline-primary"')
+                self.assertEqual(self.client.get(reverse('gallery_detail', args=[self.album.pk])).status_code, 200)
+
+    @override('ru')
+    def test_legacy_cyrillic_album_link_ignores_wrong_script_prefix(self):
+        old = reverse('gallery_named', args=[self.album.pk, 'альбом'])
+        new = self.album.get_absolute_url()
+        self.assertEqual(new, f'/ru/news/gallery/{self.album.pk}/albom/')
+        response = self.client.get(old + '?page=2', SCRIPT_NAME=old)
+        self.assertRedirects(response, new + '?page=2')
+
     def test_translated_urls_and_uz_fallback(self):
         clip = self.album.videos.create(youtube_url='https://youtu.be/abcdefghijk',
                                         youtube_url_ru='https://youtu.be/12345678901')

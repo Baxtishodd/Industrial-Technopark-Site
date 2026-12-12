@@ -171,6 +171,14 @@ def gallery_list(request):
 
 def gallery_detail(request, pk, label=None):
     album = get_object_or_404(Album, pk=pk)
+    if label is not None and label != album.url_label():
+        # Passenger can report the entire Cyrillic URL as SCRIPT_NAME.
+        # Replace only the matched label, keeping the language and album ID.
+        base = request.path_info.rsplit('/', 2)[0]
+        target = f'{base}/{album.url_label()}/'
+        if request.GET:
+            target += '?' + request.GET.urlencode()
+        return redirect(target)
     videos = album.videos.all()
     nodes = []
     for clip in videos:
