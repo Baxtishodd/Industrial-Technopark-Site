@@ -2,6 +2,7 @@
 {% load static i18n %}
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'css/album.css' %}">
+<script src="{% static 'js/gallery-preview.js' %}"></script>
 <script defer src="{% static 'js/album.js' %}"></script>
 {% endblock %}
 {% block content %}
@@ -40,7 +41,7 @@
                 {% if clip.youtube_id %}data-youtube-id="{{ clip.youtube_id }}"{% else %}data-video="{{ clip.video.url }}"{% endif %}>
             <span class="album-cover">
                 {% if clip.poster %}
-                {% include 'news/album_thumb.html' with kind='poster' count=videos|length item=clip source=clip.poster alt=clip.title %}
+                {% include 'news/album_thumb.html' with count=videos|length source=clip.poster alt=clip.title %}
                 {% elif clip.youtube_id %}
                 <img src="{{ clip.thumbnail }}" data-fallback="https://i.ytimg.com/vi/{{ clip.youtube_id }}/hqdefault.jpg" alt="" loading="lazy">
                 {% else %}
@@ -58,7 +59,7 @@
     <div class="album-grid" data-group="photos">
         {% for photo in images %}
         <button class="album-item" type="button" id="photo-{{ photo.pk }}" data-photo="{{ photo.image.url }}">
-            <span class="album-cover">{% include 'news/album_thumb.html' with kind='photo' count=images|length item=photo source=photo.image alt=photo.alt_text|default:album.get_title %}</span>
+            <span class="album-cover">{% include 'news/album_thumb.html' with count=images|length source=photo.image alt=photo.alt_text|default:album.get_title %}</span>
         </button>
         {% endfor %}
     </div>

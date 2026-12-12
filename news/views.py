@@ -1,11 +1,8 @@
 from django.core.paginator import Paginator
 from django.db.models import Count, Q
 from django.utils.translation import get_language
-from django.http import Http404, HttpResponse
-from django.views.decorators.cache import cache_control
-from django.core.cache import cache
-from io import BytesIO
-from PIL import Image, ImageOps
+from django.http import Http404
+from core.gallery_images import WIDTHS, preview_url
 from .models import AlbumImage, AlbumVideo
 from django.shortcuts import render, get_object_or_404, redirect
 from django.urls import reverse
@@ -143,31 +140,16 @@ def news_detail_slug(request, slug):
     })
 
 
-@cache_control(public=True, max_age=86400)
 def album_thumbnail(request, kind, pk, width):
     sources = {'photo': (AlbumImage, 'image'), 'cover': (Album, 'cover'), 'poster': (AlbumVideo, 'poster')}
-    if kind not in sources or width not in (480, 960, 1440):
+    if kind not in sources or width not in WIDTHS:
         raise Http404
     model, field = sources[kind]
     source = getattr(get_object_or_404(model, pk=pk), field)
     if not source:
         raise Http404
-    key = f'album-webp:{source.name}:{width}'
-    data = cache.get(key)
-    if data is None:
-        try:
-            with source.open('rb') as stream, Image.open(stream) as image:
-                image.draft('RGB', (width, width))
-                image.thumbnail((width, width), Image.Resampling.LANCZOS)
-                buffer = BytesIO()
-                ImageOps.exif_transpose(image).save(buffer, 'WEBP', quality=82)
-                data = buffer.getvalue()
-        except FileNotFoundError:
-            raise Http404
-        except (ValueError, OSError, Image.DecompressionBombError):
-            return redirect(source.url)
-        cache.set(key, data, 86400)
-    return HttpResponse(data, content_type='image/webp')
+    # Old HTML and bookmarks can still reference the previous preview endpoint.
+    return redirect(preview_url(source.storage, source.name, width))
 
 
 def gallery_list(request):

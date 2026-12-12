@@ -3,6 +3,9 @@ from tempfile import TemporaryDirectory
 from PIL import Image
 
 from django.core.exceptions import ValidationError
+from django.core.management import call_command
+from pathlib import Path
+from io import StringIO
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
@@ -104,8 +107,11 @@ class AlbumLanguageTests(TestCase):
         Image.new('RGB', (1024, 576)).save(buffer, 'JPEG')
         photo = self.album.images.create(image=SimpleUploadedFile('chosen.jpg', buffer.getvalue()))
         preview = self.client.get(reverse('album_thumb', args=['photo', photo.pk, 480]))
-        self.assertEqual(preview['Content-Type'], 'image/webp')
-        self.assertEqual(Image.open(BytesIO(preview.content)).size, (480, 270))
+        self.assertEqual(preview.status_code, 302)
+        self.assertTrue(preview.url.endswith('.480w.jpg'))
+        with Image.open(photo.image.path.replace('.jpg', '.480w.jpg')) as thumb:
+            self.assertEqual(thumb.format, 'JPEG')
+            self.assertEqual(thumb.size, (480, 270))
         form = AlbumForm(instance=self.album, data={'existing_cover': photo.pk, 'published_at': '2026-01-01',
                          'title_uz': 'A', 'title_ru': 'B', 'title_en': 'C'})
         self.assertTrue(form.is_valid(), form.errors)
@@ -119,3 +125,37 @@ class AlbumLanguageTests(TestCase):
             self.assertContains(response, 'videos-__prefix__-youtube_url_ru')
             self.assertContains(response, 'videos-__prefix__-youtube_url_en')
             self.assertContains(response, 'album-editor')
+
+    def test_old_png_backfill_is_repeatable_and_read_only_on_page_views(self):
+        with TemporaryDirectory() as root, self.settings(MEDIA_ROOT=root):
+            path = Path(root) / 'old.png'
+            Image.new('RGBA', (1600, 900), (10, 20, 30, 128)).save(path)
+            before = path.read_bytes()
+            self.album.cover = 'old.png'
+            self.album.save()
+            self.album.images.create(image='old.png')
+            response = self.client.get(self.album.get_absolute_url())
+            self.assertContains(response, '/media/old.png')
+            self.assertFalse(list(Path(root).glob('*.480w.png')))
+            call_command('build_gallery_previews', stdout=StringIO())
+            for width in (480, 960, 1440):
+                with Image.open(Path(root) / f'old.{width}w.png') as small:
+                    self.assertEqual(small.format, 'PNG')
+                    self.assertEqual(small.width, width)
+                    self.assertEqual(small.getpixel((0, 0))[3], 128)
+            result = StringIO()
+            call_command('build_gallery_previews', stdout=result)
+            self.assertIn('previews created: 0', result.getvalue())
+            self.assertEqual(path.read_bytes(), before)
+            self.assertContains(self.client.get(self.album.get_absolute_url()), '/media/old.480w.png')
+            self.assertContains(self.client.get(reverse('gallery_list')), '/media/old.960w.png')
+
+    def test_animated_gif_is_served_directly(self):
+        with TemporaryDirectory() as root, self.settings(MEDIA_ROOT=root):
+            buf = BytesIO()
+            Image.new('RGB', (640, 320), 'red').save(buf, 'GIF', save_all=True,
+                append_images=[Image.new('RGB', (640, 320), 'blue')], duration=200)
+            photo = self.album.images.create(image=SimpleUploadedFile('anim.gif', buf.getvalue()))
+            self.assertEqual(Path(photo.image.path).read_bytes(), buf.getvalue())
+            self.assertRedirects(self.client.get(reverse('album_thumb', args=['photo', photo.pk, 480])),
+                                 photo.image.url, fetch_redirect_response=False)

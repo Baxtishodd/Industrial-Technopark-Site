@@ -3,6 +3,7 @@
 
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'css/album.css' %}">
+<script src="{% static 'js/gallery-preview.js' %}"></script>
 <script defer src="{% static 'js/album-list.js' %}"></script>
 {% endblock %}
 {% block content %}
@@ -34,7 +35,7 @@
                     <!-- Cover -->
                     <div class="position-relative">
                         {% if album.cover %}
-                        {% include 'news/album_thumb.html' with kind='cover' item=album source=album.cover alt=album.get_title sizes='(min-width: 992px) 33vw, (min-width: 768px) 50vw, 100vw' %}
+                        {% include 'news/album_thumb.html' with source=album.cover alt=album.get_title sizes='(min-width: 992px) 33vw, (min-width: 768px) 50vw, 100vw' %}
                         {% endif %}
                         <!-- Image count badge -->
                         <span class="position-absolute bottom-0 end-0 m-2 badge bg-dark bg-opacity-75">

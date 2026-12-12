@@ -1,6 +1,5 @@
-<img loading="lazy" decoding="async" alt="{{ alt }}"
-     src="{% url 'album_thumb' kind item.pk 960 %}?v={{ source.name|urlencode }}"
-     srcset="{% url 'album_thumb' kind item.pk 480 %}?v={{ source.name|urlencode }} 480w,
-             {% url 'album_thumb' kind item.pk 960 %}?v={{ source.name|urlencode }} 960w,
-             {% url 'album_thumb' kind item.pk 1440 %}?v={{ source.name|urlencode }} 1440w"
+{% load gallery_images %}
+{% gallery_srcset source as variants %}
+<img loading="lazy" decoding="async" alt="{{ alt }}" src="{{ source.url }}"
+     {% if variants %}srcset="{{ variants }}" data-gallery-preview{% endif %}
      sizes="{% if sizes %}{{ sizes }}{% elif count == 1 %}100vw{% elif count == 2 or count == 4 or count == 5 %}(min-width: 768px) 50vw, 100vw{% else %}(min-width: 992px) 33vw, (min-width: 768px) 50vw, 100vw{% endif %}">
