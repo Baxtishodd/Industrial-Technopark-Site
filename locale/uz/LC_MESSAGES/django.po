@@ -2665,3 +2665,36 @@ msgstr "Asosiy mazmunga o‘tish"
 #: .\templates\core\navbar.html:66
 msgid "Toggle navigation"
 msgstr "Navigatsiyani almashtirish"
+
+msgid "Photos"
+msgstr "Rasmlar"
+
+msgid "Videos"
+msgstr "Videolar"
+
+msgid "Play video"
+msgstr "Videoni ijro etish"
+
+msgid "This album is empty."
+msgstr "Albom hozircha bo‘sh."
+
+msgid "Zoom"
+msgstr "Kattalashtirish"
+
+msgid "Slideshow"
+msgstr "Slayd-shou"
+
+msgid "Fullscreen"
+msgstr "To‘liq ekran"
+
+msgid "Share"
+msgstr "Ulashish"
+
+msgid "Search albums"
+msgstr "Albomlarni qidirish"
+
+msgid "Month"
+msgstr "Oy"
+
+msgid "Load more"
+msgstr "Yana yuklash"

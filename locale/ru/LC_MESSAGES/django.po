@@ -2665,3 +2665,36 @@ msgstr "Перейти к основному содержимому"
 #: .\templates\core\navbar.html:66
 msgid "Toggle navigation"
 msgstr "Переключить навигацию"
+
+msgid "Photos"
+msgstr "Фотографии"
+
+msgid "Videos"
+msgstr "Видео"
+
+msgid "Play video"
+msgstr "Воспроизвести видео"
+
+msgid "This album is empty."
+msgstr "В альбоме пока ничего нет."
+
+msgid "Zoom"
+msgstr "Увеличить"
+
+msgid "Slideshow"
+msgstr "Слайд-шоу"
+
+msgid "Fullscreen"
+msgstr "На весь экран"
+
+msgid "Share"
+msgstr "Поделиться"
+
+msgid "Search albums"
+msgstr "Поиск альбомов"
+
+msgid "Month"
+msgstr "Месяц"
+
+msgid "Load more"
+msgstr "Показать ещё"

@@ -1,6 +1,10 @@
 {% extends 'core/base.html' %}
 {% load static i18n %}
 
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/album.css' %}">
+<script defer src="{% static 'js/album-list.js' %}"></script>
+{% endblock %}
 {% block content %}
 
 <!-- Header -->
@@ -15,21 +19,26 @@
 </div>
 
 <div class="container py-5">
-    <div class="row g-4">
+    <form class="row g-2 mb-4">
+        <div class="col-md"><input class="form-control" type="search" name="q" value="{{ query }}" maxlength="120" aria-label="{% trans 'Search albums' %}" placeholder="{% trans 'Search albums' %}"></div>
+        <div class="col-md-auto"><input class="form-control" name="month" type="month" value="{{ month }}" aria-label="{% trans 'Month' %}"></div>
+        <div class="col-auto"><button class="btn btn-primary">{% trans "Search" %}</button></div>
+        {% if query or month %}<div class="col-auto"><a class="btn btn-outline-primary" href="{% url 'gallery_list' %}">{% trans "All" %}</a></div>{% endif %}
+    </form>
+    <div class="row g-4" id="album-results">
         {% for album in albums %}
         <div class="col-lg-4 col-md-6">
-            <a href="{% url 'gallery_detail' album.pk %}" class="text-decoration-none">
+            <a href="{{ album.get_absolute_url }}" class="text-decoration-none album-link">
                 <div class="bg-white rounded shadow overflow-hidden">
 
                     <!-- Cover -->
                     <div class="position-relative">
                         {% if album.cover %}
-                        <img src="{{ album.cover.url }}" class="img-fluid w-100"
-                             style="height:240px; object-fit:cover;">
+                        {% include 'news/album_thumb.html' with kind='cover' item=album source=album.cover alt=album.get_title sizes='(min-width: 992px) 33vw, (min-width: 768px) 50vw, 100vw' %}
                         {% endif %}
                         <!-- Image count badge -->
                         <span class="position-absolute bottom-0 end-0 m-2 badge bg-dark bg-opacity-75">
-                            <i class="fa fa-image me-1"></i>{{ album.image_count }}
+                            <i class="fa fa-image me-1"></i>{{ album.photo_total }} &nbsp; <i class="fa fa-video me-1"></i>{{ album.video_total }}
                         </span>
                     </div>
 
@@ -50,6 +59,9 @@
         </div>
         {% endfor %}
     </div>
+    {% if albums.has_next %}
+    <div class="text-center mt-4"><a class="btn btn-outline-primary" id="album-more" href="?{{ filters }}&amp;page={{ albums.next_page_number }}">{% trans "Load more" %}</a></div>
+    {% endif %}
 </div>
 
 {% endblock %}

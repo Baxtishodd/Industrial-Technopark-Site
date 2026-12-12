@@ -4,6 +4,8 @@ from datetime import datetime
 
 from django.db import models
 from django.core.validators import FileExtensionValidator
+from django.core.exceptions import ValidationError
+from urllib.parse import urlparse, parse_qs
 from django.utils.html import strip_tags
 from django.utils.translation import get_language, gettext_lazy as _
 from django.urls import reverse
@@ -151,6 +153,10 @@ class Album(models.Model):
             return self.title_en
         return self.title_uz
 
+    def get_absolute_url(self):
+        from django.utils.text import slugify
+        return reverse('gallery_named', args=[self.pk, slugify(self.get_title(), allow_unicode=True) or 'album'])
+
     def image_count(self):
         return self.images.count()
 
@@ -160,6 +166,14 @@ class AlbumImage(models.Model):
     image = models.ImageField(upload_to=album_image_path, validators=IMAGE_VALIDATORS)
     order = models.PositiveIntegerField(default=0)
 
+    alt_uz = models.CharField("Rasm tavsifi UZ", max_length=255, blank=True)
+    alt_ru = models.CharField("Rasm tavsifi RU", max_length=255, blank=True)
+    alt_en = models.CharField("Rasm tavsifi EN", max_length=255, blank=True)
+
+    @property
+    def alt_text(self):
+        return getattr(self, f'alt_{get_language()}', '') or self.alt_uz
+
     class Meta:
         ordering = ['order']
 
@@ -168,6 +182,81 @@ class AlbumImage(models.Model):
 
 
 # ─── DOCUMENT ──────────────────────────────────────────────
+
+def album_video_path(instance, filename):
+    return f'gallery/videos/{datetime.now():%Y/%m/%d}/{uuid.uuid4()}.mp4'
+
+
+def validate_video_size(file):
+    if file and file.size > 100 * 1024 * 1024:
+        raise ValidationError('Video hajmi 100 MB dan oshmasligi kerak.')
+
+
+def youtube_video_id(url):
+    try:
+        parsed = urlparse(url)
+        host = (parsed.hostname or '').lower()
+        if parsed.scheme not in ('http', 'https') or parsed.username or parsed.password:
+            return None
+        if host in ('youtu.be', 'www.youtu.be'):
+            video_id = parsed.path.strip('/')
+        elif host in ('youtube.com', 'www.youtube.com', 'm.youtube.com'):
+            parts = parsed.path.strip('/').split('/')
+            video_id = parts[1] if len(parts) == 2 and parts[0] in ('shorts', 'embed') else (parse_qs(parsed.query).get('v', [''])[0] if parsed.path == '/watch' else '')
+        else:
+            return None
+        return video_id if re.fullmatch(r'[A-Za-z0-9_-]{11}', video_id) else None
+    except ValueError:
+        return None
+
+
+class AlbumVideo(models.Model):
+    album = models.ForeignKey(Album, on_delete=models.CASCADE, related_name='videos')
+    title = models.CharField('Video nomi', max_length=255, blank=True)
+    video = models.FileField('MP4 video', upload_to=album_video_path, blank=True, validators=[FileExtensionValidator(['mp4']), validate_video_size])
+    youtube_url = models.URLField('YouTube UZ', blank=True)
+    youtube_url_ru = models.URLField('YouTube RU', blank=True)
+    youtube_url_en = models.URLField('YouTube EN', blank=True)
+    poster = models.ImageField('Video muqovasi', upload_to=album_cover_path, validators=IMAGE_VALIDATORS, blank=True)
+    duration_seconds = models.PositiveIntegerField('Davomiyligi (soniya)', null=True, blank=True)
+    order = models.PositiveIntegerField('Tartib', default=0)
+
+    class Meta:
+        ordering = ['order', 'pk']
+
+    def clean(self):
+        super().clean()
+        fields = ('youtube_url', 'youtube_url_ru', 'youtube_url_en')
+        if self.video:
+            if any(getattr(self, key) for key in fields):
+                raise ValidationError('MP4 va YouTube havolasini birga kiritmang.')
+            return
+        if not self.youtube_url:
+            raise ValidationError({'youtube_url': 'MP4 yoki asosiy YouTube UZ havolasini kiriting.'})
+        errors = {key: 'YouTube havolasini tekshiring.' for key in fields
+                  if getattr(self, key) and not youtube_video_id(getattr(self, key))}
+        if errors:
+            raise ValidationError(errors)
+
+    @property
+    def localized_url(self):
+        return getattr(self, f'youtube_url_{get_language()}', '') or self.youtube_url
+
+    @property
+    def youtube_id(self):
+        return youtube_video_id(self.localized_url) if self.localized_url else None
+
+    @property
+    def thumbnail(self):
+        if self.poster:
+            return self.poster.url
+        if self.youtube_id:
+            return f'https://i.ytimg.com/vi/{self.youtube_id}/maxresdefault.jpg'
+        return ''
+
+    def __str__(self):
+        return self.title or str(self.album)
+
 
 class DocumentCategory(models.TextChoices):
     ORDER = 'order', 'Buyruqlar'

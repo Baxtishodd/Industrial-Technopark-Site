@@ -1,11 +1,16 @@
 {% extends 'panel/base.html' %}
+{% load static %}
+{% block extra_head %}
+{{ block.super }}{{ form.media }}
+{% if resource.slug == 'albums' %}<link rel="stylesheet" href="{% static 'css/album-editor.css' %}">{% endif %}
+{% endblock %}
 
 {% block title %}{{ page_title }} | Texnopark Panel{% endblock %}
 {% block page_title %}{{ page_title }}{% endblock %}
 {% block page_title_text %}{{ resource.title }}{% endblock %}
 {% block page_subtitle %}Asosiy ma'lumotlarni kiriting va saqlash tugmasini bosing{% endblock %}
 
-{% block extra_head %}{{ form.media }}{% endblock %}
+
 
 {% block panel_content %}
 <section class="panel-block panel-form-block">
@@ -114,6 +119,7 @@
                     {% include 'panel/snippets/content_block_form.html' with item_form=formset.empty_form item_number='Yangi' is_template=True %}
                 </template>
             {% else %}
+                {% if resource.slug == 'albums' %}<div class="panel-field-full"><label class="form-label" for="album-bulk-images">Bir nechta rasm tanlash</label><input id="album-bulk-images" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple class="form-control"><div class="panel-help">Bir nechta rasmni birdan tanlang. Har bir rasm uchun 8 MB gacha.</div></div><div class="panel-field-full" id="album-image-list">{% endif %}
                 {% for item_form in formset %}
                     <div class="panel-field-full panel-block">
                         {% for hidden in item_form.hidden_fields %}{{ hidden }}{% endfor %}
@@ -130,7 +136,26 @@
                         </div>
                     </div>
                 {% endfor %}
+                {% if resource.slug == 'albums' %}</div><button type="button" class="btn btn-outline-primary panel-field-full" id="album-add-image">Yana rasm qo'shish</button><template id="album-image-template"><div class="panel-field-full panel-block">{% for hidden in formset.empty_form.hidden_fields %}{{ hidden }}{% endfor %}<h4>Yangi rasm</h4><div class="panel-form-grid">{% for field in formset.empty_form.visible_fields %}<div><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}</div>{% endfor %}</div></div></template>{% endif %}
             {% endif %}
+        {% endif %}
+
+        {% if video_formset != None %}
+        <div class="panel-field-full">
+            <hr><h3>Videolar</h3>
+            <div class="clip-actions">
+                <button type="button" class="btn btn-primary" id="album-add-video">+ Video qo‘shish</button>
+                <button type="button" class="btn btn-outline-primary" id="pick-videos">Bir nechta MP4 tanlash</button>
+                <input type="file" id="album-bulk-videos" accept="video/mp4,.mp4" multiple hidden>
+            </div>
+            {{ video_formset.management_form }}{{ video_formset.non_form_errors }}
+        </div>
+        <div id="album-video-list" class="panel-field-full">
+            {% for video_form in video_formset %}
+                {% include 'panel/album_video.html' %}
+            {% endfor %}
+        </div>
+        <template id="album-video-template">{% include 'panel/album_video.html' with video_form=video_formset.empty_form %}</template>
         {% endif %}
 
         <div class="panel-form-actions">
@@ -158,6 +183,7 @@
 {% endblock %}
 
 {% block extra_scripts %}
+{% if resource.slug == 'albums' %}<script defer src="{% static 'js/album-editor.js' %}"></script>{% endif %}
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const form = document.querySelector('.panel-form-grid');

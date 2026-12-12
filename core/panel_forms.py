@@ -20,7 +20,7 @@ from core.models import (
     SiteSettings,
     SiteContent,
 )
-from news.models import Album, AlbumImage, Document, News
+from news.models import Album, AlbumImage, AlbumVideo, Document, News
 
 
 class SearchAnalyticsFilterForm(forms.Form):
@@ -310,6 +310,23 @@ class NewsForm(StyledModelForm):
 
 
 class AlbumForm(StyledModelForm):
+    existing_cover = forms.ModelChoiceField(label="Albomdan muqova tanlash", required=False,
+                                           queryset=AlbumImage.objects.none())
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk:
+            self.fields['existing_cover'].queryset = self.instance.images.all()
+            self.fields['existing_cover'].label_from_instance = lambda obj: obj.alt_text or f"Rasm #{obj.pk}"
+        else:
+            self.fields['existing_cover'].widget = forms.HiddenInput()
+
+    def clean(self):
+        data = super().clean()
+        if data.get('existing_cover'):
+            data['cover'] = data['existing_cover'].image
+        return data
+
     class Meta:
         model = Album
         fields = ['published_at', 'cover', 'title_uz', 'title_ru', 'title_en']
@@ -328,9 +345,30 @@ AlbumImageFormSet = inlineformset_factory(
     Album,
     AlbumImage,
     form=AlbumImageForm,
-    extra=6,
+    extra=1,
     can_delete=True,
 )
+
+
+class AlbumVideoForm(StyledModelForm):
+    class Meta:
+        model = AlbumVideo
+        fields = ['title', 'video', 'youtube_url', 'youtube_url_ru', 'youtube_url_en', 'poster', 'duration_seconds', 'order']
+        widgets = {'video': forms.ClearableFileInput(attrs={'accept': 'video/mp4'})}
+
+    def clean_video(self):
+        video = self.cleaned_data.get('video')
+        if video and hasattr(video, 'read'):
+            position = video.tell()
+            video.seek(0)
+            header = video.read(12)
+            video.seek(position)
+            if len(header) < 12 or header[4:8] != b'ftyp':
+                raise forms.ValidationError('Yaroqli MP4 video faylini tanlang.')
+        return video
+
+
+AlbumVideoFormSet = inlineformset_factory(Album, AlbumVideo, form=AlbumVideoForm, extra=0, can_delete=True)
 
 
 class DocumentForm(StyledModelForm):

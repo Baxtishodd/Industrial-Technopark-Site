@@ -1,52 +1,82 @@
 {% extends 'core/base.html' %}
 {% load static i18n %}
-
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/album.css' %}">
+<script defer src="{% static 'js/album.js' %}"></script>
+{% endblock %}
 {% block content %}
-
-<!-- Header -->
 <div class="container-fluid bg-header py-5 location-header">
     <div class="row py-5">
         <div class="col-12 pt-lg-1 text-center">
-            <h1 class="display-4 text-white animated zoomIn">
-                {{ album.get_title }}
-            </h1>
+            <h1 class="display-4 text-white animated zoomIn">{{ album.get_title }}</h1>
         </div>
     </div>
 </div>
-
 <div class="container py-5">
-
-    <!-- Back & date -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between mb-4">
         <a href="{% url 'gallery_list' %}" class="btn btn-outline-primary">
             <i class="fa fa-arrow-left me-2"></i>{% trans "Back to Gallery" %}
         </a>
-        <small class="text-muted">
-            <i class="fa fa-calendar me-1"></i>{{ album.published_at }}
-            &nbsp;|&nbsp;
-            <i class="fa fa-image me-1"></i>{{ album.image_count }} {% trans "photos" %}
-        </small>
+        <small class="text-muted"><i class="fa fa-calendar me-1"></i>{{ album.published_at }}</small>
     </div>
+    {% if videos and images %}
+    <div class="album-filters">
+        <button type="button" data-filter="all" aria-pressed="true">{% trans "All" %}</button>
+        <button type="button" data-filter="photos" aria-pressed="false">{% trans "Photos" %} · {{ images|length }}</button>
+        <button type="button" data-filter="videos" aria-pressed="false">{% trans "Videos" %} · {{ videos|length }}</button>
+    </div>
+    {% elif videos %}
+    <h2 class="h5 mb-3">{% trans "Videos" %} · {{ videos|length }}</h2>
+    {% elif images %}
+    <h2 class="h5 mb-3">{% trans "Photos" %} · {{ images|length }}</h2>
+    {% else %}
+    <p class="text-center">{% trans "This album is empty." %}</p>
+    {% endif %}
 
-    <!-- Images Grid -->
-    <div class="row g-3">
-        {% for img in images %}
-        <div class="col-lg-3 col-md-4 col-6">
-            <a href="{{ img.image.url }}" data-lightbox="album" data-title="{{ album.get_title }}">
-                <img src="{{ img.image.url }}" class="img-fluid rounded shadow-sm w-100"
-                     style="height:200px; object-fit:cover; cursor:pointer;
-                            transition:transform 0.2s;"
-                     onmouseover="this.style.transform='scale(1.03)'"
-                     onmouseout="this.style.transform='scale(1)'">
-            </a>
-        </div>
-        {% empty %}
-        <div class="col-12 text-center py-5">
-            <p class="text-muted">{% trans "No images in this album." %}</p>
-        </div>
+    {% if videos %}
+    <div class="album-grid" data-group="videos">
+        {% for clip in videos %}
+        <button class="album-item" id="video-{{ clip.pk }}" type="button" aria-label="{% trans 'Play video' %} {{ clip.title|default:forloop.counter }}"
+                {% if clip.youtube_id %}data-youtube-id="{{ clip.youtube_id }}"{% else %}data-video="{{ clip.video.url }}"{% endif %}>
+            <span class="album-cover">
+                {% if clip.poster %}
+                {% include 'news/album_thumb.html' with kind='poster' count=videos|length item=clip source=clip.poster alt=clip.title %}
+                {% elif clip.youtube_id %}
+                <img src="{{ clip.thumbnail }}" data-fallback="https://i.ytimg.com/vi/{{ clip.youtube_id }}/hqdefault.jpg" alt="" loading="lazy">
+                {% else %}
+                <video data-preview="{{ clip.video.url }}#t=0.1" muted playsinline preload="metadata"></video>
+                {% endif %}
+                <span class="album-duration" data-seconds="{{ clip.duration_seconds|default:'' }}" hidden></span>
+                <span class="album-play" aria-hidden="true">▶</span>
+            </span>
+            {% if clip.title %}<span class="album-title">{{ clip.title }}</span>{% endif %}
+        </button>
         {% endfor %}
     </div>
-
+    {% endif %}
+    {% if images %}
+    <div class="album-grid" data-group="photos">
+        {% for photo in images %}
+        <button class="album-item" type="button" id="photo-{{ photo.pk }}" data-photo="{{ photo.image.url }}">
+            <span class="album-cover">{% include 'news/album_thumb.html' with kind='photo' count=images|length item=photo source=photo.image alt=photo.alt_text|default:album.get_title %}</span>
+        </button>
+        {% endfor %}
+    </div>
+    {% endif %}
 </div>
-
+<dialog id="album-viewer" aria-label="{{ album.get_title }}">
+    <div class="album-tools">
+        <button type="button" data-step="-1" aria-label="{% trans 'Previous' %}">←</button>
+        <span aria-live="polite"></span>
+        <button type="button" data-step="1" aria-label="{% trans 'Next' %}">→</button>
+        <button type="button" data-zoom aria-label="{% trans 'Zoom' %}">＋</button>
+        <button type="button" data-slides aria-label="{% trans 'Slideshow' %}">▶</button>
+        <a download data-download aria-label="{% trans 'Download' %}">↓</a>
+        <button type="button" data-full aria-label="{% trans 'Fullscreen' %}">⛶</button>
+        <button type="button" data-share aria-label="{% trans 'Share' %}">↗</button>
+        <button type="button" autofocus aria-label="{% trans 'Close' %}" data-close>×</button>
+    </div>
+    <div class="album-stage"></div>
+    <div class="album-strip"></div>
+</dialog>
 {% endblock %}

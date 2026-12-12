@@ -1,6 +1,7 @@
 from django.contrib import admin
+from core.panel_forms import AlbumForm, AlbumVideoForm
 from django.utils.html import format_html
-from .models import News, Album, AlbumImage, Document
+from .models import News, Album, AlbumImage, AlbumVideo, Document
 
 
 @admin.register(News)
@@ -47,7 +48,7 @@ class NewsAdmin(admin.ModelAdmin):
 class AlbumImageInline(admin.TabularInline):
     model = AlbumImage
     extra = 3
-    fields = ('image', 'preview', 'order')
+    fields = ('image', 'preview', 'alt_uz', 'alt_ru', 'alt_en', 'order')
     readonly_fields = ('preview',)
 
     def preview(self, obj):
@@ -60,17 +61,32 @@ class AlbumImageInline(admin.TabularInline):
     preview.short_description = 'Preview'
 
 
+class AlbumVideoInline(admin.StackedInline):
+    form = AlbumVideoForm
+    model = AlbumVideo
+    verbose_name = 'Video'
+    verbose_name_plural = 'Videolar'
+    extra = 0
+    fields = ('title', 'video', 'youtube_url', 'youtube_url_ru', 'youtube_url_en', 'poster', 'duration_seconds', 'order')
+
+
 @admin.register(Album)
 class AlbumAdmin(admin.ModelAdmin):
+    form = AlbumForm
+
+    class Media:
+        js = ('js/album-editor.js',)
+        css = {'all': ('css/album-editor.css',)}
+
     fieldsets = (
         ('Main', {
-            'fields': ('published_at', 'cover', 'cover_preview')
+            'fields': ('published_at', 'cover', 'existing_cover', 'cover_preview')
         }),
         ('Title', {
             'fields': ('title_uz', 'title_ru', 'title_en')
         }),
     )
-    inlines = [AlbumImageInline]
+    inlines = [AlbumImageInline, AlbumVideoInline]
     ordering = ('-published_at',)
     list_display = ('cover_thumb', 'title_uz', 'published_at', 'image_count')
     list_display_links = ('title_uz',)

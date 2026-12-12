@@ -1,0 +1,129 @@
+.album-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+.album-grid + .album-grid { margin-top: 24px; }
+@media (min-width: 768px) {
+    .album-grid { grid-template-columns: repeat(auto-fit, minmax(40%, 1fr)); }
+}
+@media (min-width: 992px) {
+    .album-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .album-item { grid-column: span 2; }
+    .album-item:only-child { grid-column: span 6; }
+    .album-grid:has(> :last-child:nth-child(3n+2)) > :nth-child(-n+2),
+    .album-grid:has(> :last-child:nth-child(3n+4)) > :nth-child(-n+4) { grid-column: span 3; }
+}
+.album-item {
+    min-width: 0;
+    padding: 0;
+    background: white;
+    border: 0;
+    border-radius: 14px;
+    overflow: hidden;
+    text-align: left;
+    box-shadow: 0 5px 18px #091e3e18;
+}
+.album-cover {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    background: var(--dark);
+}
+.album-cover :is(img, video) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.album-play {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    display: grid;
+    place-items: center;
+    padding-left: 3px;
+    width: 60px;
+    height: 60px;
+    border: 2px solid white;
+    border-radius: 50%;
+    color: white;
+    background: #091e3ecc;
+    font-size: 22px;
+}
+.album-title {
+    display: block;
+    padding: 14px 18px;
+    color: var(--dark);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+.album-filters, .album-tools {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+.album-filters { flex-wrap: wrap; margin-bottom: 24px; }
+.album-filters button, .album-tools button {
+    border: 0;
+    border-radius: 24px;
+    min-height: 44px;
+    padding: 8px 16px;
+    background: var(--light);
+    color: var(--dark);
+}
+.album-filters [aria-pressed="true"] { background: var(--dark); color: white; }
+.album-item:hover .album-play, .album-tools button:hover { background: #007da8; }
+@media (prefers-reduced-motion: no-preference) {
+    .album-cover :is(img, video) { transition: transform .25s; }
+    .album-item:hover .album-cover :is(img, video) { transform: scale(1.035); }
+}
+body:has(#album-viewer[open]) { overflow: hidden; }
+#album-viewer {
+    width: min(96vw, 144vh, 1500px);
+    max-width: 96vw;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: white;
+    touch-action: pan-y pinch-zoom;
+}
+#album-viewer::backdrop { background: #020916f5; }
+.album-tools { position: relative; margin-bottom: 12px; }
+.album-tools button { background: #ffffff26; color: white; font: 24px/1 Arial; padding: 0; width: 44px; }
+
+.album-stage > * {
+    display: block;
+    width: 100%;
+    max-height: calc(95dvh - 136px);
+    object-fit: contain;
+    border: 0;
+    border-radius: 8px;
+}
+.album-stage :is(video, iframe) { aspect-ratio: 16 / 9; background: black; }
+
+.album-link { display: block; overflow: hidden; border-radius: 12px; }
+.album-link img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+@media (prefers-reduced-motion: no-preference) {
+    .album-link { transition: transform .2s; }
+    .album-link:hover { transform: translateY(-4px); }
+}
+.album-duration { position: absolute; bottom: 12px; right: 12px; background: #000c; color: white; padding: 2px 8px; border-radius: 6px; }
+.album-tools { flex-wrap: wrap; }
+.album-tools a { color: white; font-size: 24px; width: 44px; text-align: center; }
+.album-stage { overflow: auto; max-height: calc(95dvh - 136px); }
+.album-stage.zoomed img { width: 200%; max-height: none; }
+.album-strip { display: flex; gap: 8px; overflow-x: auto; margin-top: 10px; }
+.album-strip button { flex: 0 0 72px; height: 46px; background: var(--dark); color: white; border: 2px solid transparent; padding: 0; }
+.album-strip button[aria-current=true] { border-color: var(--primary); }
+.album-strip img { width: 100%; height: 100%; object-fit: cover; }
+.album-stage:fullscreen { background: black; display: flex; flex-direction: column; justify-content: center; }
+@media (max-width: 530px) {
+    .album-tools { gap: 3px; }
+    .album-tools button, .album-tools a { width: 34px; font-size: 19px; }
+    .album-tools [aria-live] { font-size: 12px; }
+}
+
+.album-stage:fullscreen > * { max-height: 100vh; height: 100%; }

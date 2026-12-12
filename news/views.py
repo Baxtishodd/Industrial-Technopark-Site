@@ -1,4 +1,12 @@
 from django.core.paginator import Paginator
+from django.db.models import Count, Q
+from django.utils.translation import get_language
+from django.http import Http404, HttpResponse
+from django.views.decorators.cache import cache_control
+from django.core.cache import cache
+from io import BytesIO
+from PIL import Image, ImageOps
+from .models import AlbumImage, AlbumVideo
 from django.shortcuts import render, get_object_or_404, redirect
 from django.urls import reverse
 from django.utils.translation import gettext as _
@@ -135,19 +143,71 @@ def news_detail_slug(request, slug):
     })
 
 
+@cache_control(public=True, max_age=86400)
+def album_thumbnail(request, kind, pk, width):
+    sources = {'photo': (AlbumImage, 'image'), 'cover': (Album, 'cover'), 'poster': (AlbumVideo, 'poster')}
+    if kind not in sources or width not in (480, 960, 1440):
+        raise Http404
+    model, field = sources[kind]
+    source = getattr(get_object_or_404(model, pk=pk), field)
+    if not source:
+        raise Http404
+    key = f'album-webp:{source.name}:{width}'
+    data = cache.get(key)
+    if data is None:
+        try:
+            with source.open('rb') as stream, Image.open(stream) as image:
+                image.draft('RGB', (width, width))
+                image.thumbnail((width, width), Image.Resampling.LANCZOS)
+                buffer = BytesIO()
+                ImageOps.exif_transpose(image).save(buffer, 'WEBP', quality=82)
+                data = buffer.getvalue()
+        except FileNotFoundError:
+            raise Http404
+        except (ValueError, OSError, Image.DecompressionBombError):
+            return redirect(source.url)
+        cache.set(key, data, 86400)
+    return HttpResponse(data, content_type='image/webp')
+
+
 def gallery_list(request):
-    albums = Album.objects.all()
+    albums = Album.objects.annotate(photo_total=Count('images', distinct=True),
+                                    video_total=Count('videos', distinct=True)).order_by('-published_at', '-pk')
+    query = request.GET.get('q', '').strip()[:120]
+    month = request.GET.get('month', '')
+    if query:
+        albums = albums.filter(Q(title_uz__icontains=query) | Q(title_ru__icontains=query) | Q(title_en__icontains=query))
+    if len(month) == 7 and month[4] == '-' and month[:4].isdecimal() and month[5:].isdecimal():
+        if 1 <= int(month[5:]) <= 12 and 1 <= int(month[:4]) < 9999:
+            albums = albums.filter(published_at__year=int(month[:4]), published_at__month=int(month[5:]))
+    page = Paginator(albums, 12).get_page(request.GET.get('page'))
     return render(request, 'news/gallery_list.html', {
-        'albums': albums,
+        'albums': page, 'query': query, 'month': month,
+        'filters': urlencode({'q': query, 'month': month}),
     })
 
 
-def gallery_detail(request, pk):
+def gallery_detail(request, pk, label=None):
     album = get_object_or_404(Album, pk=pk)
-    images = album.images.all()
+    videos = album.videos.all()
+    nodes = []
+    for clip in videos:
+        node = {
+            '@type': 'VideoObject', 'name': clip.title or album.get_title(),
+            'thumbnailUrl': request.build_absolute_uri(clip.thumbnail or album.cover.url),
+            'inLanguage': get_language() if clip.localized_url != clip.youtube_url else 'uz',
+        }
+        if clip.youtube_id:
+            node['embedUrl'] = f'https://www.youtube-nocookie.com/embed/{clip.youtube_id}'
+        elif clip.video:
+            node['contentUrl'] = request.build_absolute_uri(clip.video.url)
+            node.pop('inLanguage')
+        nodes.append(node)
     seo = build_seo(
         request,
         title=album.get_title(),
+        canonical_url=request.build_absolute_uri(album.get_absolute_url()),
+        structured_data=nodes,
         description=_("Photo gallery for %(title)s at Bunyodkor Industrial Technopark.") % {
             "title": album.get_title(),
         },
@@ -161,7 +221,8 @@ def gallery_detail(request, pk):
     )
     return render(request, 'news/gallery_detail.html', {
         'album': album,
-        'images': images,
+        'images': album.images.order_by('order', 'pk'),
+        'videos': videos,
         'seo': seo,
     })
 

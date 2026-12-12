@@ -1,0 +1,14 @@
+<div class="panel-field-full panel-block">
+    <h4>Video</h4>
+    {{ video_form.non_field_errors }}
+    {% for hidden in video_form.hidden_fields %}{{ hidden }}{% endfor %}
+    <div class="panel-form-grid">
+        {% for field in video_form.visible_fields %}
+        <div class="field-{{ field.name }}">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}<div class="form-error">{{ field.errors|join:', ' }}</div>{% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>

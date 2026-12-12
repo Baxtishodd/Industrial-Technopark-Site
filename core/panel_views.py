@@ -37,6 +37,7 @@ from .panel_forms import (
     InvestmentOpportunityForm,
     InvestmentImageFormSet,
     AlbumImageFormSet,
+    AlbumVideoFormSet,
     ContactSubmissionProcessForm,
     DocumentForm,
     LeadershipForm,
@@ -850,6 +851,8 @@ def _content_page_form(request, resource, instance=None):
         prefix='sections',
     ) if section_formset_class else None
 
+    video_formset = AlbumVideoFormSet(request.POST or None, request.FILES or None, instance=instance, prefix='videos') if resource.slug == 'albums' else None
+    videos_valid = video_formset is None or video_formset.is_valid()
     blocks_valid = formset.is_valid()
     sections_valid = section_formset is None or section_formset.is_valid()
     if blocks_valid and sections_valid and section_formset is not None:
@@ -860,7 +863,7 @@ def _content_page_form(request, resource, instance=None):
                 if key and key not in keys:
                     block.add_error(None, 'Blok sectioni topilmadi. Sectionni qayta tanlang.')
                     blocks_valid = False
-    formsets_are_valid = blocks_valid and sections_valid
+    formsets_are_valid = blocks_valid and sections_valid and videos_valid
     if request.method == 'POST' and form.is_valid() and formsets_are_valid:
         with transaction.atomic():
             page = form.save()
@@ -869,6 +872,9 @@ def _content_page_form(request, resource, instance=None):
             else:
                 formset.instance = page
                 formset.save()
+            if video_formset is not None:
+                video_formset.instance = page
+                video_formset.save()
         action = 'yangilandi' if is_existing else "qo'shildi"
         messages.success(request, f"{resource.title} yozuvi {action}.")
         return redirect('panel_resource_list', slug=resource.slug)
@@ -878,6 +884,7 @@ def _content_page_form(request, resource, instance=None):
         'resource': resource,
         'form': form,
         'formset': formset,
+        'video_formset': video_formset,
         'section_formset': section_formset,
         'page_title': f"{resource.title}: {'tahrirlash' if instance.pk else 'yangi yozuv'}",
         'submit_label': 'Yangilash' if instance.pk else 'Saqlash',
